@@ -31,11 +31,13 @@ import {
   AccountInvite,
   CurrencyCode,
   DamageReport,
+  GeoFix,
   HierarchyLevel,
   HistoryEvent,
   MediaAttachment,
   MediaCloudConfig,
   OperarioRosterEntry,
+  QrVerification,
   StaffDirectoryEntry,
   User,
   UserRole,
@@ -117,6 +119,42 @@ function sanitizeMediaList(
       if (item.caption) clean.caption = clampStr(item.caption, 300);
       return clean;
     });
+}
+
+function sanitizeGeoFix(value: unknown): GeoFix | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<string, unknown>;
+  const lat = Number(v.lat);
+  const lng = Number(v.lng);
+  const accuracyM = Number(v.accuracyM);
+  if (
+    !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+    !Number.isFinite(lng) || lng < -180 || lng > 180 ||
+    !Number.isFinite(accuracyM) || accuracyM < 0
+  ) {
+    return null;
+  }
+  return {
+    lat: Number(lat.toFixed(6)),
+    lng: Number(lng.toFixed(6)),
+    accuracyM: Math.min(Math.round(accuracyM), 100000),
+    capturedAt:
+      clampStr(typeof v.capturedAt === 'string' ? v.capturedAt : '', 40) ||
+      new Date().toISOString(),
+  };
+}
+
+function sanitizeQrVerification(value: unknown): QrVerification | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<string, unknown>;
+  const valve = clampStr(typeof v.valve === 'string' ? v.valve : '', 8).toUpperCase();
+  if (!/^\d{1,2}[A-Z]$/.test(valve)) return null;
+  return {
+    valve,
+    scannedAt:
+      clampStr(typeof v.scannedAt === 'string' ? v.scannedAt : '', 40) ||
+      new Date().toISOString(),
+  };
 }
 
 export function buildOperarioAuthEmail(employeeCode: string): string {
@@ -302,6 +340,8 @@ function mapDocToDamageReport(
     specificLocation: d.specificLocation
       ? String(d.specificLocation)
       : undefined,
+    geoLocation: sanitizeGeoFix(d.geoLocation) || undefined,
+    qrVerification: sanitizeQrVerification(d.qrVerification) || undefined,
     category: String(d.category || ''),
     priority:
       d.priority === 'critica'
@@ -569,6 +609,14 @@ export async function createDamageReportInCloud(
 
   if (report.specificLocation?.trim()) {
     reportPayload.specificLocation = clampStr(report.specificLocation, 200);
+  }
+  const geo = sanitizeGeoFix(report.geoLocation);
+  if (geo) {
+    reportPayload.geoLocation = geo;
+  }
+  const qr = sanitizeQrVerification(report.qrVerification);
+  if (qr) {
+    reportPayload.qrVerification = qr;
   }
   if (
     typeof report.estimatedCost === 'number' &&

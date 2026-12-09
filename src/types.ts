@@ -89,6 +89,22 @@ export interface HistoryEvent {
 
 export type CurrencyCode = 'COP' | 'USD' | 'EUR' | 'MXN' | 'PEN' | 'CLP';
 
+/** Coordenadas GPS tomadas del celular al momento de reportar. */
+export interface GeoFix {
+  lat: number;
+  lng: number;
+  /** Radio de precisión reportado por el teléfono, en metros. */
+  accuracyM: number;
+  capturedAt: string;
+}
+
+/** Prueba de presencia: el operario escaneó el QR fijo de la válvula. */
+export interface QrVerification {
+  /** Código de válvula leído del QR, p. ej. "22E". */
+  valve: string;
+  scannedAt: string;
+}
+
 export interface DamageReport {
   id: string;
   code: string;
@@ -96,6 +112,8 @@ export interface DamageReport {
   description: string;
   zone: string;
   specificLocation?: string;
+  geoLocation?: GeoFix;
+  qrVerification?: QrVerification;
   category: string;
   priority: DamagePriority;
   status: DamageStatus;

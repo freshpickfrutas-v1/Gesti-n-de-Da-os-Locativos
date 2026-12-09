@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
   History,
+  LocateFixed,
   MapPin,
   Play,
   Printer,
@@ -13,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { subscribeToReportHistory } from '../services/cloudDb';
+import { buildMapsUrl, formatCoords } from '../services/geo';
 import {
   DEFAULT_RATES_TO_USD,
   formatMoney,
@@ -331,6 +334,49 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                   )}
                 </div>
               </div>
+              {report.qrVerification && (
+                <div className="flex items-start gap-2 text-xs text-[#1F4A11]">
+                  <ShieldCheck className="w-4 h-4 text-[#46922B] shrink-0 mt-0.5" />
+                  <p>
+                    <span className="font-bold">
+                      QR de válvula {report.qrVerification.valve} escaneado
+                    </span>{' '}
+                    <span className="text-slate-600">
+                      ·{' '}
+                      {new Date(report.qrVerification.scannedAt).toLocaleString('es-CO', {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}
+                    </span>
+                  </p>
+                </div>
+              )}
+              {report.geoLocation ? (
+                <div className="flex items-start gap-2 text-xs text-slate-800">
+                  <LocateFixed className="w-4 h-4 text-[#213182] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold tabular-nums">
+                      {formatCoords(report.geoLocation)}{' '}
+                      <span className="text-slate-500 font-normal">
+                        (±{report.geoLocation.accuracyM} m)
+                      </span>
+                    </p>
+                    <a
+                      href={buildMapsUrl(report.geoLocation)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#213182] font-bold hover:underline"
+                    >
+                      Ver en el mapa
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[11px] text-slate-500">
+                  Sin coordenadas GPS en este reporte.
+                </p>
+              )}
               <div className="pt-2 border-t border-slate-200 text-xs text-slate-700">
                 <span className="font-bold block text-slate-900">
                   Descripción completa:

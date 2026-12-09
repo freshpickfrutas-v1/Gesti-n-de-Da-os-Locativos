@@ -201,6 +201,26 @@ service cloud.firestore {
         item.stage is string && item.stage in ['dano', 'reparacion'];
     }
 
+    // Coordenadas GPS del celular al reportar (opcional).
+    function isValidGeoFix(g) {
+      return g is map &&
+        g.keys().hasAll(['lat', 'lng', 'accuracyM', 'capturedAt']) &&
+        g.keys().hasOnly(['lat', 'lng', 'accuracyM', 'capturedAt']) &&
+        g.lat is number && g.lat >= -90 && g.lat <= 90 &&
+        g.lng is number && g.lng >= -180 && g.lng <= 180 &&
+        g.accuracyM is number && g.accuracyM >= 0 && g.accuracyM <= 100000 &&
+        g.capturedAt is string && g.capturedAt.size() > 0 && g.capturedAt.size() <= 40;
+    }
+
+    // Prueba de presencia: QR fijo de la válvula escaneado (opcional).
+    function isValidQrVerification(q) {
+      return q is map &&
+        q.keys().hasAll(['valve', 'scannedAt']) &&
+        q.keys().hasOnly(['valve', 'scannedAt']) &&
+        q.valve is string && q.valve.matches('^[0-9]{1,2}[A-Z]$') &&
+        q.scannedAt is string && q.scannedAt.size() > 0 && q.scannedAt.size() <= 40;
+    }
+
     function isValidDamageReport(data, reportId) {
       return data.keys().hasAll([
         'id', 'code', 'title', 'description', 'zone', 'category',
@@ -209,6 +229,7 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'id', 'code', 'title', 'description', 'zone', 'specificLocation',
+        'geoLocation', 'qrVerification',
         'category', 'priority', 'status', 'reportedByUid', 'reportedBy',
         'reportedAt', 'reviewerUids', 'assignedToUid', 'assignedTo',
         'mediaDamage', 'mediaRepair', 'estimatedCost', 'actualCost',
@@ -224,6 +245,8 @@ service cloud.firestore {
       data.description is string && data.description.size() <= 2000 &&
       data.zone is string && data.zone.size() >= 2 && data.zone.size() <= 160 &&
       (!('specificLocation' in data) || (data.specificLocation is string && data.specificLocation.size() <= 200)) &&
+      (!('geoLocation' in data) || isValidGeoFix(data.geoLocation)) &&
+      (!('qrVerification' in data) || isValidQrVerification(data.qrVerification)) &&
       data.category is string && data.category.size() >= 2 && data.category.size() <= 120 &&
       data.priority is string && data.priority in ['baja', 'media', 'alta'] &&
       data.status is string && data.status in ['reportado', 'en_proceso', 'reparado', 'verificado', 'rechazado'] &&
