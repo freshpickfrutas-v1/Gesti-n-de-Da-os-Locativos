@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { subscribeToReportHistory } from '../services/cloudDb';
-import { buildMapsUrl, formatCoords } from '../services/geo';
+import { buildMapsUrl, describeQrSpot, formatCoords } from '../services/geo';
 import {
   DEFAULT_RATES_TO_USD,
   formatMoney,
@@ -339,7 +339,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                   <ShieldCheck className="w-4 h-4 text-[#46922B] shrink-0 mt-0.5" />
                   <p>
                     <span className="font-bold">
-                      QR de válvula {report.qrVerification.valve} escaneado
+                      QR escaneado: {describeQrSpot(report.qrVerification)}
                     </span>{' '}
                     <span className="text-slate-600">
                       ·{' '}

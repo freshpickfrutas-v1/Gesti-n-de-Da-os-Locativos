@@ -311,9 +311,10 @@
         },
         "qrVerification": {
           "type": "object",
-          "description": "QR fijo de la válvula escaneado en campo { valve, scannedAt }",
+          "description": "QR fijo de la válvula o de la cama escaneado en campo { valve, bed?, scannedAt }",
           "properties": {
             "valve": { "type": "string", "pattern": "^[0-9]{1,2}[A-Z]$" },
+            "bed": { "type": "integer", "minimum": 1, "maximum": 999 },
             "scannedAt": { "type": "string", "maxLength": 40 }
           },
           "required": ["valve", "scannedAt"]

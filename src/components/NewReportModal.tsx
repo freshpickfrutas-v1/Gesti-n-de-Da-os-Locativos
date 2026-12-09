@@ -24,7 +24,8 @@ import { QrScannerModal } from './QrScannerModal';
 import {
   REQUIRE_QR_SCAN,
   findZoneForValve,
-  parseValveFromQr,
+  describeQrSpot,
+  parseQr,
   watchBestPosition,
 } from '../services/geo';
 import {
@@ -140,16 +141,27 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
   }, [startGps]);
 
   const handleQrDetected = (text: string): string | null => {
-    const valve = parseValveFromQr(text);
-    if (!valve) {
-      return 'Este QR no es de una válvula de la finca. Busca el QR del poste de la válvula.';
+    const parsed = parseQr(text);
+    if (!parsed) {
+      return 'Este QR no es de la finca. Busca el QR de la cama o del poste de la válvula.';
     }
+    const { valve, bed } = parsed;
     const zoneValue = findZoneForValve(valve);
     if (!zoneValue) {
       return `La válvula ${valve} no está en la lista de la app. Avísale al administrador.`;
     }
     setZone(zoneValue);
-    setQrVerification({ valve, scannedAt: new Date().toISOString() });
+    setQrVerification({
+      valve,
+      ...(bed ? { bed } : {}),
+      scannedAt: new Date().toISOString(),
+    });
+    // La cama del QR llena la referencia, sin pisar lo que el operario escribió.
+    setSpecificLocation((prev) => {
+      const isAuto = !prev.trim() || /^Cama \d+$/.test(prev.trim());
+      if (!isAuto) return prev;
+      return bed ? `Cama ${bed}` : '';
+    });
     setShowQrScanner(false);
     setErrorMsg(null);
     startGps();
@@ -294,7 +306,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
         : currentUser.name;
       const locationNotes = [
         `Registrado en la zona: ${zone}`,
-        qrVerification ? `QR de válvula ${qrVerification.valve} escaneado` : null,
+        qrVerification ? `QR escaneado: ${describeQrSpot(qrVerification)}` : null,
         geoFix ? `GPS ±${geoFix.accuracyM} m` : 'Sin GPS',
       ].filter(Boolean);
       const report: DamageReport = {
@@ -629,7 +641,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                   </div>
                   <div className="min-w-0">
                     <span className="text-xs sm:text-sm font-extrabold text-[#1F4A11] block leading-tight">
-                      Válvula {qrVerification.valve} verificada con QR
+                      {describeQrSpot(qrVerification)} verificada con QR
                     </span>
                     <span className="text-[10px] text-[#33701D]">
                       Escaneado a las{' '}
@@ -659,11 +671,11 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                 </div>
                 <div className="text-left">
                   <span className="text-xs sm:text-sm font-extrabold block leading-tight">
-                    Escanear QR de la Válvula
+                    Escanear QR de la Cama o Válvula
                     {REQUIRE_QR_SCAN ? ' *' : ''}
                   </span>
                   <span className="text-[10px] text-[#33701D]">
-                    Llena la válvula sola y confirma que estás en el punto
+                    Llena la ubicación sola y confirma que estás en el punto
                   </span>
                 </div>
               </button>

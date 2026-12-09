@@ -19,6 +19,7 @@ import {
   DamageStatus,
   User,
 } from '../types';
+import { describeQrSpot } from '../services/geo';
 
 interface DamageCardProps {
   report: DamageReport;
@@ -197,7 +198,7 @@ export const DamageCard: React.FC<DamageCardProps> = ({
             <span className="truncate">{report.zone}</span>
             {report.qrVerification && (
               <span
-                title={`QR de válvula ${report.qrVerification.valve} escaneado en campo`}
+                title={`QR escaneado en campo: ${describeQrSpot(report.qrVerification)}`}
                 className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded-md bg-[#EDF7E8] text-[#1F4A11] text-[10px] font-extrabold"
               >
                 <ShieldCheck className="w-3 h-3" />
