@@ -149,8 +149,11 @@ function sanitizeQrVerification(value: unknown): QrVerification | null {
   const v = value as Record<string, unknown>;
   const valve = clampStr(typeof v.valve === 'string' ? v.valve : '', 8).toUpperCase();
   if (!/^\d{1,2}[A-Z]$/.test(valve)) return null;
+  const bed = Number(v.bed);
+  const hasBed = Number.isInteger(bed) && bed >= 1 && bed <= 999;
   return {
     valve,
+    ...(hasBed ? { bed } : {}),
     scannedAt:
       clampStr(typeof v.scannedAt === 'string' ? v.scannedAt : '', 40) ||
       new Date().toISOString(),

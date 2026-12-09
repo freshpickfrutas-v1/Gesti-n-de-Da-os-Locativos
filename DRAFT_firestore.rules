@@ -212,12 +212,13 @@ service cloud.firestore {
         g.capturedAt is string && g.capturedAt.size() > 0 && g.capturedAt.size() <= 40;
     }
 
-    // Prueba de presencia: QR fijo de la válvula escaneado (opcional).
+    // Prueba de presencia: QR fijo de la válvula o de la cama escaneado (opcional).
     function isValidQrVerification(q) {
       return q is map &&
         q.keys().hasAll(['valve', 'scannedAt']) &&
-        q.keys().hasOnly(['valve', 'scannedAt']) &&
+        q.keys().hasOnly(['valve', 'bed', 'scannedAt']) &&
         q.valve is string && q.valve.matches('^[0-9]{1,2}[A-Z]$') &&
+        (!('bed' in q) || (q.bed is int && q.bed >= 1 && q.bed <= 999)) &&
         q.scannedAt is string && q.scannedAt.size() > 0 && q.scannedAt.size() <= 40;
     }
 

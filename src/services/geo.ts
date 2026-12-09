@@ -17,23 +17,49 @@ const MAX_GPS_WAIT_MS = 25000;
  * Texto que va dentro de cada QR impreso. No incluye el dominio de la app,
  * así los QR siguen sirviendo aunque la app cambie de dirección web.
  */
-export function buildValveQrPayload(valve: string): string {
-  return `AFC:VALVULA:${valve.trim().toUpperCase()}`;
+export function buildValveQrPayload(valve: string, bed?: number): string {
+  const base = `AFC:VALVULA:${valve.trim().toUpperCase()}`;
+  return bed ? `${base}:CAMA:${bed}` : base;
+}
+
+/** Número máximo de cama que acepta la app (y las reglas de Firestore). */
+export const MAX_BED_NUMBER = 999;
+
+export interface ParsedQr {
+  valve: string;
+  /** Solo viene en los QR por cama, p. ej. "AFC:VALVULA:22E:CAMA:12". */
+  bed?: number;
 }
 
 /**
- * Extrae el código de válvula de lo que lea la cámara. Acepta:
- *  - "AFC:VALVULA:22E" (formato oficial de los QR impresos)
- *  - un enlace con "?valvula=22E"
+ * Extrae válvula y cama (si la hay) de lo que lea la cámara. Acepta:
+ *  - "AFC:VALVULA:22E:CAMA:12" (QR por cama)
+ *  - "AFC:VALVULA:22E" (QR de válvula)
+ *  - un enlace con "?valvula=22E&cama=12"
  *  - el código solo, "22E"
  */
-export function parseValveFromQr(raw: string): string | null {
+export function parseQr(raw: string): ParsedQr | null {
   const text = (raw || '').trim();
+  let valve: string | null = null;
   const tagged = text.match(/V[AÁ]LVULA[^0-9A-Z]{0,3}(\d{1,2}[A-Z])(?![A-Z0-9])/i);
-  if (tagged) return tagged[1].toUpperCase();
-  const bare = text.match(/^(\d{1,2}[A-Z])$/i);
-  if (bare) return bare[1].toUpperCase();
-  return null;
+  if (tagged) valve = tagged[1].toUpperCase();
+  if (!valve) {
+    const bare = text.match(/^(\d{1,2}[A-Z])$/i);
+    if (bare) valve = bare[1].toUpperCase();
+  }
+  if (!valve) return null;
+  const bedMatch = text.match(/CAMA[^0-9A-Z]{0,3}(\d{1,3})(?!\d)/i);
+  const bed = bedMatch ? Number(bedMatch[1]) : undefined;
+  return bed && bed >= 1 && bed <= MAX_BED_NUMBER ? { valve, bed } : { valve };
+}
+
+export function parseValveFromQr(raw: string): string | null {
+  return parseQr(raw)?.valve ?? null;
+}
+
+/** Texto legible: "Válvula 22E · Cama 12" o "Válvula 22E". */
+export function describeQrSpot(spot: { valve: string; bed?: number }): string {
+  return spot.bed ? `Válvula ${spot.valve} · Cama ${spot.bed}` : `Válvula ${spot.valve}`;
 }
 
 /** Busca la opción de zona del formulario que corresponde a la válvula. */

@@ -194,7 +194,7 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
       <div className="flex items-center justify-between px-4 py-3 text-white shrink-0">
         <div className="flex items-center gap-2">
           <QrCode className="w-5 h-5 text-[#9fd88a]" />
-          <span className="text-sm font-extrabold">Escanear QR de la válvula</span>
+          <span className="text-sm font-extrabold">Escanear QR de la cama o válvula</span>
         </div>
         <button
           type="button"
@@ -236,7 +236,7 @@ export const QrScannerModal: React.FC<QrScannerModalProps> = ({
 
       <div className="px-4 py-4 space-y-3 shrink-0">
         <p className="text-center text-xs text-white/85">
-          Apunta la cámara al QR del poste de la válvula. Se lee solo.
+          Apunta la cámara al QR de la cama o de la válvula. Se lee solo.
         </p>
         {scanMessage && (
           <div className="p-2.5 rounded-xl bg-amber-100 text-amber-950 text-xs font-semibold text-center">
