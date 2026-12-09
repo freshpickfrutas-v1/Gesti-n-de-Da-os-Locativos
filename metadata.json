@@ -1,6 +1,11 @@
 {
   "name": "AgroFix - Gestión de Daños Locativos",
   "description": "Sistema de documentación, gestión y verificación de reparaciones y daños locativos para empresas agrícolas, con soporte para fotos y videos.",
-  "requestFramePermissions": ["camera"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

@@ -1,20 +1,32 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Camera,
   CheckCircle2,
   FileWarning,
   Film,
+  Loader2,
+  LocateFixed,
   MapPin,
   PenLine,
   Play,
+  QrCode,
+  RefreshCw,
   Send,
+  ShieldCheck,
   Tag,
   Trash2,
   Upload,
   WifiOff,
   X,
 } from 'lucide-react';
+import { QrScannerModal } from './QrScannerModal';
+import {
+  REQUIRE_QR_SCAN,
+  findZoneForValve,
+  parseValveFromQr,
+  watchBestPosition,
+} from '../services/geo';
 import {
   AGRICULTURAL_ZONES,
   DAMAGE_CATEGORIES,
@@ -29,10 +41,14 @@ import {
 import {
   DamagePriority,
   DamageReport,
+  GeoFix,
   MediaAttachment,
   MediaCloudConfig,
+  QrVerification,
   User,
 } from '../types';
+
+type GpsStatus = 'searching' | 'ok' | 'error';
 
 interface NewReportModalProps {
   currentUser: User;
@@ -89,9 +105,64 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [qrVerification, setQrVerification] = useState<QrVerification | null>(null);
+  const [geoFix, setGeoFix] = useState<GeoFix | null>(null);
+  const [gpsStatus, setGpsStatus] = useState<GpsStatus>('searching');
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const stopGpsRef = useRef<(() => void) | null>(null);
+
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // GPS: arranca al abrir el formulario y se vuelve a tomar al escanear el QR,
+  // para que la coordenada corresponda al punto donde está el daño.
+  const startGps = useCallback(() => {
+    stopGpsRef.current?.();
+    setGpsStatus('searching');
+    setGpsError(null);
+    stopGpsRef.current = watchBestPosition({
+      onFix: (fix, done) => {
+        setGeoFix(fix);
+        if (done) setGpsStatus('ok');
+      },
+      onError: (message) => {
+        setGpsStatus('error');
+        setGpsError(message);
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    startGps();
+    return () => stopGpsRef.current?.();
+  }, [startGps]);
+
+  const handleQrDetected = (text: string): string | null => {
+    const valve = parseValveFromQr(text);
+    if (!valve) {
+      return 'Este QR no es de una válvula de la finca. Busca el QR del poste de la válvula.';
+    }
+    const zoneValue = findZoneForValve(valve);
+    if (!zoneValue) {
+      return `La válvula ${valve} no está en la lista de la app. Avísale al administrador.`;
+    }
+    setZone(zoneValue);
+    setQrVerification({ valve, scannedAt: new Date().toISOString() });
+    setShowQrScanner(false);
+    setErrorMsg(null);
+    startGps();
+    return null;
+  };
+
+  const handleZoneChange = (value: string) => {
+    setZone(value);
+    // Si cambian la válvula a mano, el QR escaneado ya no corresponde.
+    if (qrVerification && findZoneForValve(qrVerification.valve) !== value) {
+      setQrVerification(null);
+    }
+  };
 
   const handleCaptureFiles = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -202,7 +273,14 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
       );
       return;
     }
+    if (REQUIRE_QR_SCAN && !qrVerification) {
+      setErrorMsg(
+        'Escanea el QR del poste de la válvula antes de enviar el reporte.'
+      );
+      return;
+    }
 
+    stopGpsRef.current?.();
     setIsSubmitting(true);
     setErrorMsg(null);
     try {
@@ -214,6 +292,11 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
       const reporterName = offlineMode
         ? capturedByHint.trim()
         : currentUser.name;
+      const locationNotes = [
+        `Registrado en la zona: ${zone}`,
+        qrVerification ? `QR de válvula ${qrVerification.valve} escaneado` : null,
+        geoFix ? `GPS ±${geoFix.accuracyM} m` : 'Sin GPS',
+      ].filter(Boolean);
       const report: DamageReport = {
         id: `dmg-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
         code: `DÑ-${year}-${suffix}`,
@@ -222,6 +305,8 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
           description.trim() || 'Reportado desde la aplicación en campo.',
         zone,
         specificLocation: specificLocation.trim() || undefined,
+        geoLocation: geoFix || undefined,
+        qrVerification: qrVerification || undefined,
         category,
         priority,
         status: 'reportado',
@@ -242,7 +327,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
             userName: reporterName,
             userRole: offlineMode ? 'operario' : currentUser.role,
             timestamp: nowIso,
-            note: `Registrado en la zona: ${zone}`,
+            note: locationNotes.join(' · '),
           },
         ],
       };
@@ -529,16 +614,109 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
             )}
           </div>
 
-          {/* Paso 2: Zona, Válvula y Variedad */}
+          {/* Paso 2: Ubicación (QR de válvula + GPS) */}
+          <div className="space-y-2.5">
+            <label className="text-xs font-extrabold text-slate-800 flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-[#46922B]" />
+              Paso 2 · Ubicación del Daño *
+            </label>
+
+            {qrVerification ? (
+              <div className="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-[#46922B]/40 bg-[#EDF7E8]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-[#46922B] text-white flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#1F4A11] block leading-tight">
+                      Válvula {qrVerification.valve} verificada con QR
+                    </span>
+                    <span className="text-[10px] text-[#33701D]">
+                      Escaneado a las{' '}
+                      {new Date(qrVerification.scannedAt).toLocaleTimeString('es-CO', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowQrScanner(true)}
+                  className="text-[11px] font-bold text-[#213182] hover:underline cursor-pointer shrink-0"
+                >
+                  Escanear otro
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowQrScanner(true)}
+                className="w-full flex items-center gap-2.5 p-3.5 rounded-2xl border-2 border-dashed border-[#46922B]/50 bg-white hover:bg-[#EDF7E8] active:scale-[0.99] transition-all text-[#1F4A11] cursor-pointer"
+              >
+                <div className="w-9 h-9 rounded-full bg-[#46922B] text-white flex items-center justify-center shrink-0">
+                  <QrCode className="w-5 h-5" />
+                </div>
+                <div className="text-left">
+                  <span className="text-xs sm:text-sm font-extrabold block leading-tight">
+                    Escanear QR de la Válvula
+                    {REQUIRE_QR_SCAN ? ' *' : ''}
+                  </span>
+                  <span className="text-[10px] text-[#33701D]">
+                    Llena la válvula sola y confirma que estás en el punto
+                  </span>
+                </div>
+              </button>
+            )}
+
+            <div
+              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] ${
+                gpsStatus === 'error'
+                  ? 'bg-amber-50 border-amber-200 text-amber-900'
+                  : gpsStatus === 'ok'
+                  ? 'bg-slate-50 border-slate-200 text-slate-700'
+                  : 'bg-slate-50 border-slate-200 text-slate-600'
+              }`}
+            >
+              <span className="flex items-center gap-1.5 min-w-0">
+                {gpsStatus === 'searching' ? (
+                  <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin text-[#213182]" />
+                ) : gpsStatus === 'ok' ? (
+                  <LocateFixed className="w-3.5 h-3.5 shrink-0 text-[#46922B]" />
+                ) : (
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                )}
+                <span className="truncate">
+                  {gpsStatus === 'error'
+                    ? gpsError
+                    : gpsStatus === 'ok' && geoFix
+                    ? `GPS registrado · precisión ±${geoFix.accuracyM} m`
+                    : geoFix
+                    ? `GPS ±${geoFix.accuracyM} m · afinando precisión...`
+                    : 'Buscando señal GPS...'}
+                </span>
+              </span>
+              {gpsStatus !== 'searching' && (
+                <button
+                  type="button"
+                  onClick={startGps}
+                  className="inline-flex items-center gap-1 font-bold text-[#213182] hover:underline cursor-pointer shrink-0"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  {gpsStatus === 'error' ? 'Reintentar' : 'Actualizar'}
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-extrabold text-slate-800 mb-1.5 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-[#46922B]" />
-                Paso 2 · Zona, Válvula y Variedad *
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Zona, Válvula y Variedad
               </label>
               <select
                 value={zone}
-                onChange={(e) => setZone(e.target.value)}
+                onChange={(e) => handleZoneChange(e.target.value)}
                 className="w-full min-h-[44px] text-xs font-semibold text-slate-900 px-3 py-2 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182] bg-slate-50 focus:bg-white"
               >
                 {ZONE_GROUPS.map((group) => (
@@ -728,6 +906,15 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
           </div>
         </form>
       </div>
+
+      {showQrScanner && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <QrScannerModal
+            onDetected={handleQrDetected}
+            onClose={() => setShowQrScanner(false)}
+          />
+        </div>
+      )}
 
       {previewVideoUrl && (
         <div

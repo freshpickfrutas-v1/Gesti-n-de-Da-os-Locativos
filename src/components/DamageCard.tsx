@@ -195,6 +195,15 @@ export const DamageCard: React.FC<DamageCardProps> = ({
           <div className="flex items-center gap-1.5 text-xs text-[#33701D] font-semibold mb-1 truncate">
             <MapPin className="w-3.5 h-3.5 shrink-0 text-[#46922B]" />
             <span className="truncate">{report.zone}</span>
+            {report.qrVerification && (
+              <span
+                title={`QR de válvula ${report.qrVerification.valve} escaneado en campo`}
+                className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded-md bg-[#EDF7E8] text-[#1F4A11] text-[10px] font-extrabold"
+              >
+                <ShieldCheck className="w-3 h-3" />
+                QR
+              </span>
+            )}
           </div>
           <h3
             onClick={() => onViewDetail(report)}
