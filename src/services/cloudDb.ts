@@ -20,6 +20,18 @@ import {
 } from 'firebase/firestore';
 import { SEED_DAMAGE_REPORTS } from '../data/seedData';
 import {
+  IssuedCarnet,
+  buildCarnetQrPayload,
+  carnetAuthEmail,
+  carnetAuthPassword,
+  formatCedula,
+  generateCarnetToken,
+  isCedulaCode,
+  normalizeCedula,
+  parseCarnetQr,
+  publicEmployeeCode,
+} from './carnet';
+import {
   OperationType,
   auth,
   db,
@@ -219,8 +231,9 @@ export async function resolveOrBootstrapUserProfile(
         active: resolved.active !== false,
         updatedAt: serverTimestamp(),
       };
-      if (resolved.employeeCode) {
-        dirPayload.employeeCode = resolved.employeeCode;
+      const publicCode = publicEmployeeCode(resolved.employeeCode);
+      if (publicCode) {
+        dirPayload.employeeCode = publicCode;
       }
       await setDoc(doc(db, 'staff_directory', uid), dirPayload).catch(
         () => undefined
@@ -1246,6 +1259,12 @@ export function subscribeToAdminDirectories(
               active: data.active !== false,
               pinConfigured: Boolean(data.pinConfigured),
               createdByUid: String(data.createdByUid || ''),
+              hireDate:
+                typeof data.hireDate === 'string' ? data.hireDate : undefined,
+              carnetVersion:
+                typeof data.carnetVersion === 'number'
+                  ? data.carnetVersion
+                  : undefined,
             };
           });
           callbacks.onOperarios(list);
@@ -1477,7 +1496,9 @@ export async function toggleOperarioActiveClient(
       role: 'operario',
       hierarchyLevel: 3,
       department: clampStr(entry.department || 'Cuadrilla de Campo', 120),
-      employeeCode: entry.employeeCode,
+      ...(publicEmployeeCode(entry.employeeCode)
+        ? { employeeCode: publicEmployeeCode(entry.employeeCode) }
+        : {}),
       active: nextActive,
       updatedAt: serverTimestamp(),
     },
@@ -1492,6 +1513,213 @@ export async function toggleOperarioActiveClient(
       OperationType.UPDATE,
       `operario_roster/${entry.id}`
     );
+  }
+}
+
+const DEFAULT_STAFF_AREA = 'Personal de campo';
+
+/**
+ * Crea la cuenta de un trabajador con carnet QR + cédula y devuelve lo que se
+ * necesita para imprimir el carnet. La clave del QR no se guarda en ningún lado:
+ * hay que imprimir el carnet ahora o emitir uno nuevo después.
+ */
+export async function createOperarioWithCarnetClient(
+  currentUser: User,
+  input: { cedula: string; name: string; hireDate: string; area?: string },
+  startVersion = 1
+): Promise<IssuedCarnet> {
+  const adminUid = auth.currentUser?.uid || currentUser.uid || currentUser.id;
+  if (!auth.currentUser || currentUser.role !== 'admin') {
+    throw new Error('Debes iniciar sesión como Administrador para crear carnets.');
+  }
+  const cedula = normalizeCedula(input.cedula);
+  if (!cedula) {
+    throw new Error('La cédula debe tener entre 5 y 12 dígitos.');
+  }
+  const name = input.name.replace(/\s+/g, ' ').trim();
+  if (name.length < 2) {
+    throw new Error('Escribe el nombre completo del trabajador.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.hireDate)) {
+    throw new Error('La fecha de ingreso no es válida.');
+  }
+  const area = (input.area || '').trim().length >= 2 ? input.area!.trim() : DEFAULT_STAFF_AREA;
+
+  const token = generateCarnetToken();
+  const secondaryAuth = getSecondaryAuth();
+  let operarioUid = '';
+  let version = Math.max(1, Math.floor(startVersion));
+  let opEmail = '';
+  try {
+    // Si quedó una cuenta a medio crear con esta versión, se usa la siguiente.
+    for (let attempt = 0; attempt < 5 && !operarioUid; attempt++, version++) {
+      opEmail = await carnetAuthEmail(cedula, version);
+      try {
+        const cred = await createUserWithEmailAndPassword(
+          secondaryAuth,
+          opEmail,
+          carnetAuthPassword(token)
+        );
+        operarioUid = cred.user.uid;
+      } catch (error) {
+        const code =
+          typeof error === 'object' && error !== null && 'code' in error
+            ? String((error as { code?: unknown }).code)
+            : '';
+        if (code === 'auth/email-already-in-use') continue;
+        if (code === 'auth/operation-not-allowed') {
+          throw new Error(
+            'Falta activar el proveedor "Correo electrónico / contraseña" en Firebase Console.'
+          );
+        }
+        if (code === 'auth/too-many-requests') {
+          throw new Error(
+            'Firebase pidió una pausa por muchas cuentas seguidas. Espera unos minutos y continúa.'
+          );
+        }
+        throw new Error(
+          error instanceof Error ? error.message : 'No se pudo crear la cuenta del trabajador.'
+        );
+      }
+    }
+  } finally {
+    await signOut(secondaryAuth).catch(() => undefined);
+  }
+  if (!operarioUid) {
+    throw new Error(
+      `No se pudo crear el carnet de ${formatCedula(cedula)}: ya hay varias cuentas con esa cédula.`
+    );
+  }
+  version -= 1; // el ciclo sumó uno después de crear la cuenta
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'operario_roster', operarioUid), {
+    id: operarioUid,
+    employeeCode: cedula,
+    name: clampStr(name, 100),
+    department: clampStr(area, 120),
+    zone: 'Finca Matriz',
+    active: true,
+    pinConfigured: true,
+    hireDate: input.hireDate,
+    carnetVersion: version,
+    createdByUid: adminUid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  batch.set(doc(db, 'users', operarioUid), {
+    uid: operarioUid,
+    name: clampStr(name, 100),
+    role: 'operario',
+    hierarchyLevel: 3,
+    roleLabel: getRoleLabelForRole('operario'),
+    email: opEmail,
+    department: clampStr(area, 120),
+    employeeCode: cedula,
+    active: true,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  // El directorio lo ven todos: va sin cédula.
+  batch.set(doc(db, 'staff_directory', operarioUid), {
+    uid: operarioUid,
+    name: clampStr(name, 100),
+    role: 'operario',
+    hierarchyLevel: 3,
+    department: clampStr(area, 120),
+    active: true,
+    updatedAt: serverTimestamp(),
+  });
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `operario_roster/${operarioUid}`);
+  }
+
+  return {
+    uid: operarioUid,
+    name: clampStr(name, 100),
+    cedula,
+    area: clampStr(area, 120),
+    hireDate: input.hireDate,
+    version,
+    qrPayload: buildCarnetQrPayload(version, token),
+  };
+}
+
+/** Emite un carnet nuevo y deja inactivo el anterior (perdido o dañado). */
+export async function reissueCarnetClient(
+  currentUser: User,
+  entry: OperarioRosterEntry
+): Promise<IssuedCarnet> {
+  if (!isCedulaCode(entry.employeeCode)) {
+    throw new Error(
+      'Este operario se creó con código y PIN. Agrégalo de nuevo con su cédula para darle carnet.'
+    );
+  }
+  const issued = await createOperarioWithCarnetClient(
+    currentUser,
+    {
+      cedula: entry.employeeCode,
+      name: entry.name,
+      hireDate: entry.hireDate || new Date().toISOString().slice(0, 10),
+      area: entry.department,
+    },
+    (entry.carnetVersion || 1) + 1
+  );
+  if (entry.active) {
+    await toggleOperarioActiveClient(entry);
+  }
+  return issued;
+}
+
+export async function loginOperarioWithCarnetClient(
+  cedulaInput: string,
+  qrText: string
+): Promise<void> {
+  const cedula = normalizeCedula(cedulaInput);
+  if (!cedula) {
+    throw new Error('Escribe tu número de cédula, solo números.');
+  }
+  const carnet = parseCarnetQr(qrText);
+  if (!carnet) {
+    throw new Error('Ese QR no es un carnet de la finca. Escanea tu carnet personal.');
+  }
+  const opEmail = await carnetAuthEmail(cedula, carnet.version);
+  try {
+    const cred = await signInWithEmailAndPassword(
+      auth,
+      opEmail,
+      carnetAuthPassword(carnet.token)
+    );
+    const userSnap = await getDoc(doc(db, 'users', cred.user.uid));
+    if (!userSnap.exists() || userSnap.data().active === false) {
+      await signOut(auth);
+      throw new Error(
+        'Este carnet está inactivo o fue reemplazado por uno nuevo. Pide tu carnet vigente en Administración.'
+      );
+    }
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code?: unknown }).code)
+        : '';
+    if (
+      code === 'auth/invalid-credential' ||
+      code === 'auth/wrong-password' ||
+      code === 'auth/user-not-found' ||
+      code === 'auth/invalid-email'
+    ) {
+      throw new Error('La cédula no corresponde a este carnet. Revisa el número y vuelve a intentar.');
+    }
+    if (code === 'auth/too-many-requests') {
+      throw new Error('Demasiados intentos fallidos. Espera un momento antes de volver a intentar.');
+    }
+    if (code === 'auth/network-request-failed') {
+      throw new Error('Sin conexión. Usa la Cola Offline de Campo y vuelve a intentar con señal.');
+    }
+    if (error instanceof Error) throw error;
+    throw new Error('No se pudo validar el carnet.');
   }
 }
 
@@ -1564,8 +1792,9 @@ export async function updateUserRoleInCloud(
     active: targetUser.active !== false,
     updatedAt: serverTimestamp(),
   };
-  if (targetUser.employeeCode) {
-    dirPayload.employeeCode = targetUser.employeeCode;
+  const publicCode = publicEmployeeCode(targetUser.employeeCode);
+  if (publicCode) {
+    dirPayload.employeeCode = publicCode;
   }
   batch.set(doc(db, 'staff_directory', uid), dirPayload, { merge: true });
 
@@ -1598,8 +1827,9 @@ export async function toggleUserActiveInCloud(
     active: nextActive,
     updatedAt: serverTimestamp(),
   };
-  if (targetUser.employeeCode) {
-    dirPayload.employeeCode = targetUser.employeeCode;
+  const publicCode = publicEmployeeCode(targetUser.employeeCode);
+  if (publicCode) {
+    dirPayload.employeeCode = publicCode;
   }
   batch.set(doc(db, 'staff_directory', uid), dirPayload, { merge: true });
 

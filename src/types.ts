@@ -52,6 +52,10 @@ export interface OperarioRosterEntry {
   active: boolean;
   pinConfigured: boolean;
   createdByUid: string;
+  /** Fecha de ingreso a la empresa, AAAA-MM-DD (cuentas con carnet). */
+  hireDate?: string;
+  /** Versión del carnet vigente; sube cada vez que se emite uno nuevo. */
+  carnetVersion?: number;
 }
 
 export interface StaffDirectoryEntry {

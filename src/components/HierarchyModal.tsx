@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { StaffCarnetsPanel } from './StaffCarnetsPanel';
 import {
   AlertCircle,
   Briefcase,
@@ -8,7 +9,6 @@ import {
   Crown,
   Film,
   HardHat,
-  KeyRound,
   LogOut,
   Plus,
   ShieldCheck,
@@ -26,9 +26,7 @@ import {
 import {
   BOOTSTRAP_ADMIN_EMAIL,
   createAccountInviteInCloud,
-  createOperarioWithPinClient,
   deleteAccountInviteInCloud,
-  toggleOperarioActiveClient,
   toggleUserActiveInCloud,
   updateUserRoleInCloud,
 } from '../services/cloudDb';
@@ -81,10 +79,6 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
   const [inviteRole, setInviteRole] = useState<UserRole>('supervisor');
   const [inviteDept, setInviteDept] = useState('Supervisión de Finca');
 
-  const [opCode, setOpCode] = useState('');
-  const [opName, setOpName] = useState('');
-  const [opPin, setOpPin] = useState('');
-  const [opDept, setOpDept] = useState('Cuadrilla de Campo');
   const [submitting, setSubmitting] = useState(false);
   const [accountError, setAccountError] = useState<string | null>(null);
 
@@ -157,60 +151,6 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
       );
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleCreateOperario = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAccountError(null);
-
-    if (!opCode.trim() || !opName.trim()) return;
-    if (!/^\d{4,6}$/.test(opPin.trim())) {
-      setAccountError('El PIN del operario debe tener entre 4 y 6 dígitos.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await createOperarioWithPinClient(currentUser, {
-        employeeCode: opCode.trim().toUpperCase(),
-        name: opName.trim(),
-        department: opDept.trim() || 'Cuadrilla de Campo',
-        zone: 'Finca Matriz',
-        pin: opPin.trim(),
-      });
-      onNotify(
-        `Operario ${opCode.trim().toUpperCase()} creado con Código y PIN.`
-      );
-      setOpCode('');
-      setOpName('');
-      setOpPin('');
-    } catch (err) {
-      setAccountError(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo registrar el operario.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleToggleOperario = async (entry: OperarioRosterEntry) => {
-    setAccountError(null);
-    try {
-      await toggleOperarioActiveClient(entry);
-      onNotify(
-        `Operario ${entry.employeeCode} ${
-          entry.active ? 'desactivado' : 'activado'
-        }.`
-      );
-    } catch (err) {
-      setAccountError(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo actualizar el estado del operario.'
-      );
     }
   };
 
@@ -415,67 +355,11 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                 </button>
               </form>
 
-              <form
-                onSubmit={handleCreateOperario}
-                className="p-4 rounded-2xl bg-[#EDF7E8]/60 border border-[#46922B]/25 space-y-3"
-              >
-                <div className="space-y-0.5">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">
-                    2. Crear Operario de Campo (Código + PIN)
-                  </h3>
-                  <p className="text-[11px] text-slate-600">
-                    El operario ingresará desde su celular con su código de empleado y este PIN numérico. Si un operario olvida o filtra su PIN, desactiva su ficha anterior y créalo con un código actualizado (ej: OP-101B).
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <input
-                    required
-                    type="text"
-                    value={opCode}
-                    onChange={(e) => setOpCode(e.target.value.toUpperCase())}
-                    placeholder="Código (ej: OP-101)"
-                    className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono uppercase"
-                  />
-                  <input
-                    required
-                    type="text"
-                    value={opName}
-                    onChange={(e) => setOpName(e.target.value)}
-                    placeholder="Nombre del operario"
-                    className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
-                  />
-                  <div className="relative">
-                    <KeyRound className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      required
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={6}
-                      value={opPin}
-                      onChange={(e) =>
-                        setOpPin(e.target.value.replace(/\D/g, ''))
-                      }
-                      placeholder="PIN (4 a 6 dígitos)"
-                      className="w-full min-h-[42px] pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs tracking-widest"
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    value={opDept}
-                    onChange={(e) => setOpDept(e.target.value)}
-                    placeholder="Cuadrilla o Área (opcional)"
-                    className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Guardar Operario con PIN</span>
-                </button>
-              </form>
+              <StaffCarnetsPanel
+                currentUser={currentUser}
+                operarioRoster={operarioRoster}
+                onNotify={onNotify}
+              />
 
               {cloudUsers.length > 0 && (
                 <div className="space-y-2">
@@ -573,45 +457,6 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                 </div>
               )}
 
-              {operarioRoster.length > 0 && (
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-slate-700">
-                    Operarios de Campo ({operarioRoster.length})
-                  </h4>
-                  <div className="space-y-1.5">
-                    {operarioRoster.map((op) => (
-                      <div
-                        key={op.id}
-                        className="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2 text-xs"
-                      >
-                        <div className="min-w-0">
-                          <span className="font-mono font-bold text-[#213182] mr-1.5">
-                            {op.employeeCode}
-                          </span>
-                          <span className="font-bold text-slate-900">
-                            {op.name}
-                          </span>
-                          <div className="text-[11px] text-slate-500 truncate">
-                            {op.zone} ·{' '}
-                            {op.pinConfigured ? 'PIN activo' : 'Sin PIN'}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleOperario(op)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                            op.active
-                              ? 'bg-[#EDF7E8] text-[#33701D]'
-                              : 'bg-slate-200 text-slate-600'
-                          }`}
-                        >
-                          {op.active ? 'Activo' : 'Inactivo'}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           ) : activeSection === 'videos' && canManageAccounts ? (
             <div className="space-y-4">
