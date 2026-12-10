@@ -150,7 +150,8 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'id', 'employeeCode', 'name', 'department', 'zone',
-        'active', 'pinConfigured', 'createdByUid', 'createdAt', 'updatedAt'
+        'active', 'pinConfigured', 'createdByUid', 'createdAt', 'updatedAt',
+        'hireDate', 'carnetVersion'
       ]) &&
       isValidId(data.id) &&
       data.id == rosterId &&
@@ -160,6 +161,9 @@ service cloud.firestore {
       data.zone is string && data.zone.size() >= 2 && data.zone.size() <= 160 &&
       data.active is bool &&
       data.pinConfigured is bool &&
+      // Carnet QR + cédula: fecha de ingreso y versión del carnet vigente.
+      (!('hireDate' in data) || (data.hireDate is string && data.hireDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))) &&
+      (!('carnetVersion' in data) || (data.carnetVersion is int && data.carnetVersion >= 1 && data.carnetVersion <= 99)) &&
       isValidId(data.createdByUid) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;

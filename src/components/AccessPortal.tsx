@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { COMPANY_LOGO_URL, COMPANY_NAME } from '../data/seedData';
 import { auth, googleProvider } from '../firebase';
-import { loginOperarioWithPinClient } from '../services/cloudDb';
+import { CarnetLoginForm } from './CarnetLoginForm';
 import { OfflineQueuedReport } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -34,10 +34,7 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
   onOpenOfflineReportModal,
   onAuthSuccess,
 }) => {
-  const [employeeCode, setEmployeeCode] = useState('');
-  const [pin, setPin] = useState('');
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
-  const [isLoadingPin, setIsLoadingPin] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleGoogleLogin = async () => {
@@ -64,43 +61,6 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
       );
     } finally {
       setIsLoadingGoogle(false);
-    }
-  };
-
-  const handlePinSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isOnline) {
-      setErrorMsg(
-        'Sin conexión a internet no es posible validar credenciales. Usa la Cola Offline de Campo abajo y valida tu sesión al volver la señal.'
-      );
-      return;
-    }
-
-    setErrorMsg(null);
-    const cleanCode = employeeCode.trim().toUpperCase();
-    const cleanPin = pin.trim();
-
-    if (!/^[A-Z0-9_-]{2,32}$/.test(cleanCode)) {
-      setErrorMsg('Ingresa un código de empleado válido (ej: OP-101).');
-      return;
-    }
-    if (!/^\d{4,6}$/.test(cleanPin)) {
-      setErrorMsg('El PIN debe tener entre 4 y 6 dígitos numéricos.');
-      return;
-    }
-
-    setIsLoadingPin(true);
-    try {
-      await loginOperarioWithPinClient(cleanCode, cleanPin);
-      onAuthSuccess();
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo validar el código y PIN.'
-      );
-    } finally {
-      setIsLoadingPin(false);
     }
   };
 
@@ -184,7 +144,7 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
                     Re-autenticación obligatoria al volver a estar en línea
                   </p>
                   <p>
-                    Tienes {offlineQueue.length} reporte(s) capturado(s) sin conexión. Por seguridad de la finca y trazabilidad, inicia sesión nuevamente con tu cuenta autorizada o Código + PIN para verificar duplicados y subirlos en orden.
+                    Tienes {offlineQueue.length} reporte(s) capturado(s) sin conexión. Por seguridad de la finca y trazabilidad, inicia sesión nuevamente con tu cuenta autorizada o con tu carnet y cédula para verificar duplicados y subirlos en orden.
                   </p>
                 </div>
               </div>
@@ -248,7 +208,7 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
                 </button>
               </div>
 
-              {/* Option 2: Operarios de Campo (Código + PIN) */}
+              {/* Option 2: Operarios de Campo (Carnet QR + cédula) */}
               <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
@@ -260,64 +220,20 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
                         Nivel 3 · Personal de Campo
                       </span>
                       <h2 className="text-base sm:text-lg font-extrabold text-slate-900 font-['Outfit']">
-                        Operarios (Código y PIN)
+                        Operarios (Carnet y cédula)
                       </h2>
                     </div>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Ingresa con el Código de Empleado y el PIN numérico de 4 a 6 dígitos entregado por Administración.
+                    Escanea tu carnet personal y escribe tu número de cédula. El carnet es personal e intransferible.
                   </p>
                 </div>
 
-                <form onSubmit={handlePinSubmit} className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Código de Empleado
-                      </label>
-                      <input
-                        required
-                        type="text"
-                        value={employeeCode}
-                        onChange={(e) =>
-                          setEmployeeCode(e.target.value.toUpperCase())
-                        }
-                        placeholder="Ej: OP-101"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 uppercase focus:outline-hidden focus:ring-2 focus:ring-[#46922B]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        PIN (4 a 6 dígitos)
-                      </label>
-                      <input
-                        required
-                        type="password"
-                        inputMode="numeric"
-                        maxLength={6}
-                        value={pin}
-                        onChange={(e) =>
-                          setPin(e.target.value.replace(/\D/g, ''))
-                        }
-                        placeholder="••••"
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 tracking-widest focus:outline-hidden focus:ring-2 focus:ring-[#46922B]"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isLoadingPin}
-                    className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#46922B] hover:bg-[#33701D] disabled:opacity-60 text-white text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <HardHat className="w-4 h-4" />
-                    <span>
-                      {isLoadingPin
-                        ? 'Validando credenciales...'
-                        : 'Ingresar como Operario'}
-                    </span>
-                  </button>
-                </form>
+                <CarnetLoginForm
+                  isOnline={isOnline}
+                  onSuccess={onAuthSuccess}
+                  onError={setErrorMsg}
+                />
               </div>
             </div>
 

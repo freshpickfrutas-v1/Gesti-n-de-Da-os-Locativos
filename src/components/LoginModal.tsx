@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { COMPANY_LOGO_URL, COMPANY_NAME } from '../data/seedData';
 import { auth, googleProvider } from '../firebase';
-import { loginOperarioWithPinClient } from '../services/cloudDb';
+import { CarnetLoginForm } from './CarnetLoginForm';
 
 interface LoginModalProps {
   onClose: () => void;
@@ -22,8 +22,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   onSuccess,
 }) => {
   const [mode, setMode] = useState<'google' | 'pin'>('google');
-  const [employeeCode, setEmployeeCode] = useState('');
-  const [pin, setPin] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -42,38 +40,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           ? 'Se cerró la ventana de Google antes de completar el ingreso.'
           : 'No se pudo completar el inicio de sesión con Google. Intenta nuevamente.'
       );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handlePinSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-
-    const cleanCode = employeeCode.trim().toUpperCase();
-    const cleanPin = pin.trim();
-
-    if (!/^[A-Z0-9_-]{2,32}$/.test(cleanCode)) {
-      setErrorMsg('Ingresa un código de empleado válido (ej: OP-101).');
-      return;
-    }
-    if (!/^\d{4,6}$/.test(cleanPin)) {
-      setErrorMsg('El PIN debe tener entre 4 y 6 dígitos numéricos.');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      await loginOperarioWithPinClient(cleanCode, cleanPin);
-      if (onSuccess) onSuccess();
-      onClose();
-    } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'No se pudo validar el código y PIN.';
-      setErrorMsg(message);
     } finally {
       setIsLoading(false);
     }
@@ -145,7 +111,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               }`}
             >
               <HardHat className="w-4 h-4" />
-              <span>Operario (PIN)</span>
+              <span>Operario (Carnet)</span>
             </button>
           </div>
 
@@ -186,50 +152,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </button>
             </div>
           ) : (
-            <form onSubmit={handlePinSubmit} className="space-y-3.5">
+            <div className="space-y-3.5">
               <p className="text-xs text-slate-600 leading-relaxed">
-                Ingresa con el código de empleado y el PIN numérico de 4 a 6
-                dígitos asignado por Administración.
+                Escanea tu carnet personal y escribe tu número de cédula.
               </p>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Código de Empleado
-                </label>
-                <input
-                  required
-                  type="text"
-                  value={employeeCode}
-                  onChange={(e) => setEmployeeCode(e.target.value.toUpperCase())}
-                  placeholder="Ej: OP-101"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 uppercase"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  PIN Numérico (4 a 6 dígitos)
-                </label>
-                <input
-                  required
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                  placeholder="••••"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 tracking-widest"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#46922B] hover:bg-[#33701D] disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer"
-              >
-                {isLoading ? 'Validando acceso...' : 'Ingresar como Operario'}
-              </button>
-            </form>
+              <CarnetLoginForm
+                isOnline={typeof navigator === 'undefined' ? true : navigator.onLine}
+                onSuccess={() => {
+                  if (onSuccess) onSuccess();
+                  onClose();
+                }}
+                onError={setErrorMsg}
+              />
+            </div>
           )}
         </div>
       </div>
