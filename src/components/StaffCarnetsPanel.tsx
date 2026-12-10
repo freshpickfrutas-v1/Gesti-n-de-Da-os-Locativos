@@ -24,7 +24,7 @@ import {
 } from '../services/cloudDb';
 import { CarnetPrintSheet } from './CarnetPrintSheet';
 
-const DEFAULT_AREA = 'Personal de campo';
+const DEFAULT_AREA = 'Operario Agrícola';
 
 interface StaffCarnetsPanelProps {
   currentUser: User;
