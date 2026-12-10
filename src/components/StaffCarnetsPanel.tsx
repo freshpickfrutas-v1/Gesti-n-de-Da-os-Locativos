@@ -20,6 +20,7 @@ import {
 import {
   createOperarioWithCarnetClient,
   reissueCarnetClient,
+  setOperarioActiveClient,
   toggleOperarioActiveClient,
 } from '../services/cloudDb';
 import { CarnetPrintSheet } from './CarnetPrintSheet';
@@ -114,7 +115,70 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
     [importResult, activeByCedula]
   );
 
-  const addIssued = (c: IssuedCarnet) => setIssued((prev) => [...prev, c]);
+  /**
+   * Deja activo solo el carnet recién emitido de esa cédula: anula cualquier
+   * otro que siga activo (por ejemplo, si la lista se importó dos veces).
+   */
+  const retireOtherCarnets = async (cedulaCode: string, keepUid: string) => {
+    const others = rosterRef.current.filter(
+      (o) => o.employeeCode === cedulaCode && o.id !== keepUid && o.active
+    );
+    for (const o of others) {
+      await setOperarioActiveClient(o, false);
+    }
+  };
+
+  const addIssued = (c: IssuedCarnet) => {
+    setIssued((prev) => [...prev, c]);
+    void retireOtherCarnets(c.cedula, c.uid).catch((err) =>
+      setError(
+        `Se emitió el carnet de ${c.name}, pero no se pudo anular el anterior: ${
+          err instanceof Error ? err.message : 'error desconocido'
+        }. Desactívalo a mano en la lista.`
+      )
+    );
+  };
+
+  /** Personas con más de un carnet activo (debe haber uno solo por cédula). */
+  const duplicateGroups = useMemo(() => {
+    const byCedula = new Map<string, OperarioRosterEntry[]>();
+    for (const op of operarioRoster) {
+      if (!op.active || !isCedulaCode(op.employeeCode)) continue;
+      byCedula.set(op.employeeCode, [...(byCedula.get(op.employeeCode) || []), op]);
+    }
+    return [...byCedula.values()].filter((list) => list.length > 1);
+  }, [operarioRoster]);
+
+  const handleFixDuplicates = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      for (const group of duplicateGroups) {
+        const newest = [...group].sort(
+          (a, b) => (b.carnetVersion || 1) - (a.carnetVersion || 1)
+        )[0];
+        for (const o of group) {
+          if (o.id !== newest.id) await setOperarioActiveClient(o, false);
+        }
+      }
+      onNotify('Listo: cada persona quedó con un solo carnet activo, el más reciente.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudieron anular los carnets repetidos.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Solo se imprimen carnets que siguen activos (los anulados ya no sirven). */
+  const printable = useMemo(
+    () =>
+      issued.filter((c) => {
+        const entry = operarioRoster.find((o) => o.id === c.uid);
+        return !entry || entry.active;
+      }),
+    [issued, operarioRoster]
+  );
+  const voidedPending = issued.length - printable.length;
 
   const handleAddOne = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -424,7 +488,10 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
         {issued.length > 0 && (
           <div className="p-3 rounded-xl bg-[#213182] text-white flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-bold">
-              {issued.length} carnet(s) nuevos sin imprimir. Imprímelos antes de cerrar esta ventana.
+              {printable.length} carnet(s) nuevos sin imprimir. Imprímelos antes de cerrar esta ventana.
+              {voidedPending > 0
+                ? ` (${voidedPending} ya anulados no se imprimen.)`
+                : ''}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -447,6 +514,34 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
           </div>
         )}
       </div>
+
+      {duplicateGroups.length > 0 && (
+        <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs space-y-2">
+          <p className="font-bold">
+            {duplicateGroups.length} persona(s) tienen más de un carnet activo. Solo el más reciente
+            debería servir.
+          </p>
+          <ul className="list-disc pl-4 space-y-0.5">
+            {duplicateGroups.map((g) => (
+              <li key={g[0].employeeCode}>
+                {g[0].name}: carnets{' '}
+                {g
+                  .map((o) => `v${o.carnetVersion || 1}`)
+                  .sort()
+                  .join(', ')}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleFixDuplicates()}
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+          >
+            Dejar solo el carnet más reciente
+          </button>
+        </div>
+      )}
 
       {operarioRoster.length > 0 && (
         <div className="space-y-2">
@@ -592,7 +687,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
       )}
 
       {showPrint && (
-        <CarnetPrintSheet carnets={issued} onClose={() => setShowPrint(false)} />
+        <CarnetPrintSheet carnets={printable} onClose={() => setShowPrint(false)} />
       )}
     </div>
   );
