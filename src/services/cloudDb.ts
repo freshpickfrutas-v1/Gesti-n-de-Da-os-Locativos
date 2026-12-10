@@ -1478,7 +1478,14 @@ export async function createOperarioWithPinClient(
 export async function toggleOperarioActiveClient(
   entry: OperarioRosterEntry
 ): Promise<void> {
-  const nextActive = !entry.active;
+  await setOperarioActiveClient(entry, !entry.active);
+}
+
+/** Activa o desactiva un operario con un valor explícito (no depende de datos viejos). */
+export async function setOperarioActiveClient(
+  entry: OperarioRosterEntry,
+  nextActive: boolean
+): Promise<void> {
   const batch = writeBatch(db);
   batch.update(doc(db, 'operario_roster', entry.id), {
     active: nextActive,
@@ -1668,9 +1675,7 @@ export async function reissueCarnetClient(
     },
     (entry.carnetVersion || 1) + 1
   );
-  if (entry.active) {
-    await toggleOperarioActiveClient(entry);
-  }
+  await setOperarioActiveClient(entry, false);
   return issued;
 }
 
