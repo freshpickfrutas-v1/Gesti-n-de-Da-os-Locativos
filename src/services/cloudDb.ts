@@ -1650,7 +1650,8 @@ export async function createOperarioWithCarnetClient(
 /** Emite un carnet nuevo y deja inactivo el anterior (perdido o dañado). */
 export async function reissueCarnetClient(
   currentUser: User,
-  entry: OperarioRosterEntry
+  entry: OperarioRosterEntry,
+  overrides: { area?: string } = {}
 ): Promise<IssuedCarnet> {
   if (!isCedulaCode(entry.employeeCode)) {
     throw new Error(
@@ -1663,7 +1664,7 @@ export async function reissueCarnetClient(
       cedula: entry.employeeCode,
       name: entry.name,
       hireDate: entry.hireDate || new Date().toISOString().slice(0, 10),
-      area: entry.department,
+      area: overrides.area?.trim() || entry.department,
     },
     (entry.carnetVersion || 1) + 1
   );

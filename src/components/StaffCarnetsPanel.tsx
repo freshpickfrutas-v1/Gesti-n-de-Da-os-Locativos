@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FileUp,
   IdCard,
@@ -25,6 +25,18 @@ import {
 import { CarnetPrintSheet } from './CarnetPrintSheet';
 
 const DEFAULT_AREA = 'Operario Agrícola';
+/** Carnets emitidos y aún sin imprimir: sobreviven si se cierra la ventana (solo esta pestaña). */
+const PENDING_KEY = 'afc-carnets-pendientes';
+
+function loadPending(): IssuedCarnet[] {
+  try {
+    const raw = sessionStorage.getItem(PENDING_KEY);
+    const value = raw ? JSON.parse(raw) : [];
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
 
 interface StaffCarnetsPanelProps {
   currentUser: User;
@@ -50,9 +62,34 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [issued, setIssued] = useState<IssuedCarnet[]>([]);
+  const [issued, setIssued] = useState<IssuedCarnet[]>(loadPending);
   const [showPrint, setShowPrint] = useState(false);
   const [search, setSearch] = useState('');
+
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkArea, setBulkArea] = useState(DEFAULT_AREA);
+  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
+  const rosterRef = useRef(operarioRoster);
+  rosterRef.current = operarioRoster;
+
+  useEffect(() => {
+    try {
+      if (issued.length) sessionStorage.setItem(PENDING_KEY, JSON.stringify(issued));
+      else sessionStorage.removeItem(PENDING_KEY);
+    } catch {
+      /* sin almacenamiento: quedan solo en memoria */
+    }
+  }, [issued]);
+
+  useEffect(() => {
+    if (!issued.length) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [issued.length]);
 
   /** Cédulas que ya tienen un carnet activo. */
   const activeByCedula = useMemo(() => {
@@ -175,6 +212,38 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
     }
   };
 
+  const handleBulkReissue = async () => {
+    const ids = [...selected];
+    if (!ids.length) return;
+    setBusy(true);
+    setError(null);
+    setImportErrors([]);
+    const errors: string[] = [];
+    setBulkProgress({ done: 0, total: ids.length });
+    for (let i = 0; i < ids.length; i++) {
+      const entry = rosterRef.current.find((o) => o.id === ids[i]);
+      if (entry && entry.active && isCedulaCode(entry.employeeCode)) {
+        try {
+          addIssued(await reissueCarnetClient(currentUser, entry, { area: bulkArea }));
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Error desconocido';
+          errors.push(`${entry.name}: ${msg}`);
+          if (msg.includes('pausa')) {
+            errors.push(
+              'Detenido. Espera unos minutos, vuelve a seleccionar a los que siguen en la versión anterior y continúa.'
+            );
+            break;
+          }
+        }
+      }
+      setBulkProgress({ done: i + 1, total: ids.length });
+    }
+    setImportErrors(errors);
+    setSelected(new Set());
+    setBusy(false);
+    onNotify('Carnets nuevos emitidos. Imprímelos antes de cerrar.');
+  };
+
   const handleToggle = async (op: OperarioRosterEntry) => {
     setError(null);
     try {
@@ -197,6 +266,16 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
       )
       .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
   }, [operarioRoster, search]);
+
+  const selectable = visibleRoster.filter((op) => op.active && isCedulaCode(op.employeeCode));
+  const allSelected = selectable.length > 0 && selectable.every((op) => selected.has(op.id));
+  const toggleSelected = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const inputCls =
     'min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs w-full';
@@ -347,14 +426,24 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
             <p className="text-xs font-bold">
               {issued.length} carnet(s) nuevos sin imprimir. Imprímelos antes de cerrar esta ventana.
             </p>
-            <button
-              type="button"
-              onClick={() => setShowPrint(true)}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white text-[#213182] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Printer className="w-4 h-4" />
-              Ver e imprimir carnets
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPrint(true)}
+                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white text-[#213182] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+                Ver e imprimir carnets
+              </button>
+              <button
+                type="button"
+                onClick={() => setIssued([])}
+                title="Quita la lista cuando ya guardaste el PDF; después no se pueden volver a imprimir"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-white/50 text-white text-[11px] font-bold cursor-pointer hover:bg-white/10"
+              >
+                Ya guardé el PDF
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -376,6 +465,70 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
               />
             </div>
           </div>
+          {selectable.length > 0 && (
+            <label className="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={() =>
+                  setSelected(allSelected ? new Set() : new Set(selectable.map((op) => op.id)))
+                }
+                className="w-4 h-4 accent-[#213182]"
+              />
+              Seleccionar los {selectable.length} con carnet activo{search ? ' que se ven' : ''}
+            </label>
+          )}
+          {selected.size > 0 && (
+            <div className="p-3 rounded-xl border border-[#213182]/30 bg-[#EEF1FA] space-y-2 text-xs">
+              <p className="font-bold text-[#213182]">
+                {selected.size} seleccionado(s): emitir carnet nuevo
+              </p>
+              <label className="block text-[11px] font-bold text-slate-700">
+                Área que llevará el carnet nuevo
+                <input
+                  type="text"
+                  value={bulkArea}
+                  onChange={(e) => setBulkArea(e.target.value)}
+                  className={`${inputCls} mt-1 font-normal`}
+                />
+              </label>
+              <p className="text-[11px] text-slate-600">
+                Los carnets actuales de estas personas dejan de servir apenas se emite el nuevo.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy || bulkArea.trim().length < 2}
+                  onClick={() => void handleBulkReissue()}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Emitir {selected.size} carnet(s) nuevos
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setSelected(new Set())}
+                  className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+          {bulkProgress && busy && (
+            <div className="space-y-1">
+              <p className="text-[11px] font-bold text-slate-700">
+                Emitiendo carnets… {bulkProgress.done} de {bulkProgress.total}. No cierres esta ventana.
+              </p>
+              <div className="h-2 rounded-full bg-white border border-slate-200 overflow-hidden">
+                <div
+                  className="h-full bg-[#213182] transition-all"
+                  style={{ width: `${(bulkProgress.done / Math.max(bulkProgress.total, 1)) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
           <div className="space-y-1.5 max-h-[420px] overflow-auto">
             {visibleRoster.map((op) => {
               const hasCarnet = isCedulaCode(op.employeeCode);
@@ -386,7 +539,17 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                     op.active ? 'border-slate-200 bg-white' : 'border-slate-200 bg-slate-50 opacity-70'
                   }`}
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex items-start gap-2">
+                    {hasCarnet && op.active && (
+                      <input
+                        type="checkbox"
+                        checked={selected.has(op.id)}
+                        onChange={() => toggleSelected(op.id)}
+                        aria-label={`Seleccionar a ${op.name}`}
+                        className="w-4 h-4 mt-0.5 accent-[#213182] shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0">
                     <span className="font-bold text-slate-900">{op.name}</span>
                     <div className="text-[11px] text-slate-500 truncate">
                       {hasCarnet ? `C.C. ${formatCedula(op.employeeCode)}` : `Código ${op.employeeCode}`}
@@ -395,6 +558,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                       {op.hireDate ? ` · Ingreso ${formatHireDate(op.hireDate)}` : ''}
                       {' · '}
                       {hasCarnet ? `Carnet v${op.carnetVersion || 1}` : 'PIN (sin carnet)'}
+                    </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
