@@ -1516,7 +1516,7 @@ export async function toggleOperarioActiveClient(
   }
 }
 
-const DEFAULT_STAFF_AREA = 'Personal de campo';
+const DEFAULT_STAFF_AREA = 'Operario Agrícola';
 
 /**
  * Crea la cuenta de un trabajador con carnet QR + cédula y devuelve lo que se
