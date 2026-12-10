@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertCircle, HardHat, UserCheck, Wrench, X } from 'lucide-react';
 import { MOCK_USERS } from '../data/seedData';
 import { DamageReport, StaffDirectoryEntry, User, UserRole } from '../types';
+import { publicEmployeeCode } from '../services/carnet';
 
 interface AssignRepairModalProps {
   report: DamageReport;
@@ -85,8 +86,8 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
     try {
       await onConfirmAssign(report.id, {
         uid: selectedPerson.uid,
-        name: selectedPerson.employeeCode
-          ? `${selectedPerson.name} (${selectedPerson.employeeCode})`
+        name: publicEmployeeCode(selectedPerson.employeeCode)
+          ? `${selectedPerson.name} (${publicEmployeeCode(selectedPerson.employeeCode)})`
           : selectedPerson.name,
         role: selectedPerson.role,
         note: note.trim() || undefined,
@@ -165,7 +166,7 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
             >
               {candidates.map((c) => (
                 <option key={c.uid} value={c.uid}>
-                  {c.employeeCode ? `[${c.employeeCode}] ` : ''}
+                  {publicEmployeeCode(c.employeeCode) ? `[${publicEmployeeCode(c.employeeCode)}] ` : ''}
                   {c.name} — {c.role === 'operario' ? 'Operario' : c.role === 'supervisor' ? 'Supervisor' : 'Gerencia/Admin'} ({c.department})
                 </option>
               ))}
