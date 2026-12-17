@@ -1,27 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { CheckCircle2, CloudUpload, Database } from 'lucide-react';
+import { CheckCircle2, Database } from 'lucide-react';
 import { AccessPortal } from './components/AccessPortal';
+import { AppShell } from './components/AppShell';
 import { AssignRepairModal } from './components/AssignRepairModal';
 import { DamagesView } from './components/DamagesView';
 import { DetailModal } from './components/DetailModal';
-import { Header } from './components/Header';
+import { FieldReportPage } from './components/FieldReportPage';
 import { HierarchyModal } from './components/HierarchyModal';
 import { LoginModal } from './components/LoginModal';
 import { MetricsView } from './components/MetricsView';
-import { NavTabs } from './components/NavTabs';
 import { NewReportModal } from './components/NewReportModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { OfflineSyncModal } from './components/OfflineSyncModal';
+import { SupervisionPanel } from './components/SupervisionPanel';
+import { TeamRolesView } from './components/TeamRolesView';
+import type { ReportsPreset } from './components/SupervisionPanel';
 import { RepairModal } from './components/RepairModal';
-import { RoleBanner } from './components/RoleBanner';
 import { VerificationModal } from './components/VerificationModal';
 import { VerificationView } from './components/VerificationView';
-import {
-  COMPANY_LOGO_URL,
-  COMPANY_NAME,
-  MOCK_USERS,
-} from './data/seedData';
+import { MOCK_USERS } from './data/seedData';
 import { auth } from './firebase';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
@@ -91,11 +89,11 @@ export default function App() {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [mediaConfig, setMediaConfig] =
     useState<MediaCloudConfig>(DEFAULT_MEDIA_CONFIG);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('danos');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('panel');
+  const [reportsPreset, setReportsPreset] = useState<ReportsPreset | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSeedingCloud, setIsSeedingCloud] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isNewReportOpen, setIsNewReportOpen] = useState(false);
   const [isOfflineModalOpen, setIsOfflineModalOpen] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isHierarchyOpen, setIsHierarchyOpen] = useState(false);
@@ -471,8 +469,8 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F5F7FB] flex flex-col items-center justify-center p-6 space-y-4">
-        <div className="w-10 h-10 border-4 border-[#213182] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F4F1EA] flex flex-col items-center justify-center p-6 space-y-4">
+        <div className="w-10 h-10 border-4 border-[#2E6A35] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs font-bold text-slate-600">
           Iniciando plataforma ANDEAN FRUIT COMPANY SAS...
         </p>
@@ -485,7 +483,7 @@ export default function App() {
       <>
         {toastMessage && (
           <div className="fixed top-4 right-4 left-4 sm:left-auto z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700">
-            <CheckCircle2 className="w-4 h-4 text-[#46922B] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#3A8A3A] shrink-0" />
             <span>{toastMessage}</span>
           </div>
         )}
@@ -537,166 +535,161 @@ export default function App() {
     (r) => r.status === 'verificado'
   ).length;
 
+  const openReports = (preset?: ReportsPreset) => {
+    setReportsPreset(preset ? { ...preset } : { });
+    setActiveTab('danos');
+  };
+
+  const isLevel12 = currentUser.role !== 'operario';
+  const safeTab: ActiveTab =
+    (!isLevel12 && (activeTab === 'panel' || activeTab === 'verificacion' || activeTab === 'metricas')) ||
+    (activeTab === 'equipo' && currentUser.role !== 'admin')
+      ? 'danos'
+      : activeTab;
+
   return (
-    <div className="min-h-screen bg-[#F5F7FB] flex flex-col font-['Plus_Jakarta_Sans',sans-serif] overflow-x-hidden">
+    <AppShell
+      currentUser={currentUser}
+      activeTab={safeTab}
+      onSelectTab={(tab) => {
+        if (tab === 'danos') setReportsPreset(null);
+        setActiveTab(tab);
+        window.scrollTo({ top: 0 });
+      }}
+      isOnline={isOnline}
+      offlineQueueCount={offlineQueue.length}
+      pendingVerificationsCount={pendingVerificationsCount}
+      notifications={notifications}
+      onMarkNotificationAsRead={(id) => void markNotificationAsReadInCloud(id)}
+      onMarkAllNotificationsAsRead={() =>
+        void markAllNotificationsAsReadInCloud(notifications)
+      }
+      onSelectNotificationReport={handleSelectNotificationReport}
+      onOpenAccounts={() => setIsHierarchyOpen(true)}
+      onOpenSync={() => setIsSyncModalOpen(true)}
+      onSignOut={() => void handleSignOut()}
+    >
       {toastMessage && (
-        <div className="no-print fixed top-16 sm:top-20 right-3 sm:right-4 left-3 sm:left-auto z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700">
-          <CheckCircle2 className="w-4 h-4 text-[#46922B] shrink-0" />
+        <div className="no-print fixed top-16 sm:top-5 right-3 sm:right-5 left-3 sm:left-auto z-50 bg-[#1F3A24] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#9BD08A] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      <Header
-        currentUser={currentUser}
-        isCloudAuthenticated={isCloudAuthenticated}
-        notifications={notifications}
-        onMarkNotificationAsRead={(id) => void markNotificationAsReadInCloud(id)}
-        onMarkAllNotificationsAsRead={() =>
-          void markAllNotificationsAsReadInCloud(notifications)
-        }
-        onSelectNotificationReport={handleSelectNotificationReport}
-        onSelectUser={handleSelectUser}
-        onOpenNewReport={() => setIsNewReportOpen(true)}
-        onOpenHierarchyModal={() => setIsHierarchyOpen(true)}
-        onOpenLoginModal={() => setIsLoginOpen(true)}
-      />
-
-      {offlineQueue.length > 0 && (
-        <div className="no-print bg-amber-50 border-b border-amber-200 text-amber-950">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p className="text-xs font-semibold">
-              Tienes{' '}
-              <strong className="tabular-nums">{offlineQueue.length}</strong>{' '}
-              reporte(s) capturado(s) en la Cola Offline listos para validar duplicados y subir en orden cronológico.
-            </p>
+      {isCloudAuthenticated &&
+        !isLoading &&
+        reports.length === 0 &&
+        currentUser.role === 'admin' &&
+        safeTab !== 'campo' && (
+          <div className="no-print mb-4 p-4 rounded-2xl bg-white border border-[#E6E1D6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <h3 className="text-sm font-extrabold text-[#1F3A24] flex items-center gap-1.5">
+                <Database className="w-4 h-4 text-[#2E6A35]" />
+                Base de datos en la nube lista
+              </h3>
+              <p className="text-xs text-slate-600">
+                Aún no hay reportes guardados. Puedes crear un reporte nuevo o
+                cargar los 5 casos de ejemplo.
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => setIsSyncModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shrink-0 cursor-pointer self-start sm:self-auto"
+              disabled={isSeedingCloud}
+              onClick={handleSeedCloud}
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] disabled:opacity-60 text-white text-xs font-bold shrink-0 cursor-pointer"
             >
-              <CloudUpload className="w-3.5 h-3.5" />
-              <span>Revisar y Subir Cola</span>
+              {isSeedingCloud ? 'Cargando...' : 'Cargar 5 reportes de muestra'}
             </button>
           </div>
+        )}
+
+      {isLoading && safeTab !== 'campo' ? (
+        <div className="py-20 text-center space-y-3">
+          <div className="w-8 h-8 border-4 border-[#2E6A35] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-semibold text-slate-500">
+            Sincronizando reportes desde la nube...
+          </p>
         </div>
-      )}
-
-      <RoleBanner
-        currentUser={currentUser}
-        pendingRepairsCount={pendingRepairsCount}
-        pendingVerificationsCount={pendingVerificationsCount}
-        onNavigateToVerifications={() => setActiveTab('verificacion')}
-        onOpenHierarchyModal={() => setIsHierarchyOpen(true)}
-      />
-
-      <NavTabs
-        activeTab={activeTab}
-        currentUser={currentUser}
-        onSelectTab={setActiveTab}
-        onOpenNewReport={() => setIsNewReportOpen(true)}
-        totalDamageCount={visibleReportsForUser.length}
-        pendingVerificationsCount={pendingVerificationsCount}
-        completedVerificationsCount={completedVerificationsCount}
-      />
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-8">
-        {isCloudAuthenticated &&
-          !isLoading &&
-          reports.length === 0 &&
-          currentUser.role === 'admin' && (
-            <div className="no-print mb-4 p-4 rounded-2xl bg-white border border-[#213182]/20 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <Database className="w-4 h-4 text-[#213182]" />
-                  Base de datos en la nube lista
-                </h3>
-                <p className="text-xs text-slate-600">
-                  Aún no hay reportes guardados en Firestore. Puedes crear un
-                  reporte nuevo o cargar los 5 casos de ejemplo.
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isSeedingCloud}
-                onClick={handleSeedCloud}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-xs font-bold shrink-0 cursor-pointer"
-              >
-                {isSeedingCloud
-                  ? 'Cargando...'
-                  : 'Cargar 5 reportes de muestra'}
-              </button>
-            </div>
+      ) : (
+        <>
+          {safeTab === 'panel' && (
+            <SupervisionPanel
+              reports={reports}
+              currency={currency}
+              rates={ratesState.rates}
+              onViewDetail={(report) => setDetailReport(report)}
+              onOpenReports={openReports}
+            />
           )}
 
-        {isLoading ? (
-          <div className="py-20 text-center space-y-3">
-            <div className="w-8 h-8 border-4 border-[#213182] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs font-semibold text-slate-500">
-              Sincronizando reportes desde la nube...
-            </p>
-          </div>
-        ) : (
-          <>
-            {activeTab === 'danos' && (
-              <DamagesView
-                reports={reports}
-                currentUser={currentUser}
-                onOpenNewReport={() => setIsNewReportOpen(true)}
-                onViewDetail={(report) => setDetailReport(report)}
-                onAssign={(report) => setAssigningReport(report)}
-                onRepair={(report) => setRepairingReport(report)}
-                onVerify={(report) => setVerifyingReport(report)}
-                onNavigateToVerifications={() => setActiveTab('verificacion')}
-              />
-            )}
-
-            {activeTab === 'verificacion' && (
-              <VerificationView
-                reports={reports}
-                currentUser={currentUser}
-                currency={currency}
-                exchangeRates={ratesState.rates}
-                onOpenVerificationModal={(report) => setVerifyingReport(report)}
-                onOpenRepairModal={(report) => setRepairingReport(report)}
-                onOpenDetailModal={(report) => setDetailReport(report)}
-              />
-            )}
-
-            {activeTab === 'metricas' && (
-              <MetricsView
-                reports={reports}
-                currency={currency}
-                ratesState={ratesState}
-                onChangeCurrency={handleChangeCurrency}
-                onRefreshRates={handleRefreshRates}
-                onSaveManualRates={handleSaveManualRates}
-                onClearManualRates={handleClearManualRates}
-                onNavigateToVerifications={() => setActiveTab('verificacion')}
-              />
-            )}
-          </>
-        )}
-      </main>
-
-      <footer className="no-print hidden md:block bg-white border-t border-slate-200 py-4 text-xs text-slate-600">
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <img
-              src={COMPANY_LOGO_URL}
-              alt={COMPANY_NAME}
-              className="h-7 w-9 object-contain rounded border border-slate-200 bg-white p-0.5"
+          {safeTab === 'danos' && (
+            <DamagesView
+              reports={reports}
+              currentUser={currentUser}
+              currency={currency}
+              rates={ratesState.rates}
+              preset={reportsPreset}
+              onOpenNewReport={() => setActiveTab('campo')}
+              onViewDetail={(report) => setDetailReport(report)}
+              onAssign={(report) => setAssigningReport(report)}
+              onRepair={(report) => setRepairingReport(report)}
+              onVerify={(report) => setVerifyingReport(report)}
             />
-            <span>
-              <strong>{COMPANY_NAME}</strong> · Mantenimiento y Verificación de Daños Locativos
-            </span>
-          </div>
-          <span className="text-slate-500">
-            Sincronizado en tiempo real con Firebase · Moneda activa: {currency}
-          </span>
-        </div>
-      </footer>
+          )}
 
-      <OfflineIndicator queuedCount={offlineQueue.length} />
+          {safeTab === 'campo' && (
+            <FieldReportPage
+              currentUser={currentUser}
+              isOnline={isOnline}
+              mediaConfig={mediaConfig}
+              offlineQueue={offlineQueue}
+              nextReportNumber={reports.length + 1}
+              onSaveReport={handleSaveNewReport}
+              onDone={() => {
+                setReportsPreset(null);
+                setActiveTab('danos');
+              }}
+              onOpenSync={() => setIsSyncModalOpen(true)}
+            />
+          )}
+
+          {safeTab === 'verificacion' && (
+            <VerificationView
+              reports={reports}
+              currentUser={currentUser}
+              currency={currency}
+              exchangeRates={ratesState.rates}
+              onOpenVerificationModal={(report) => setVerifyingReport(report)}
+              onOpenRepairModal={(report) => setRepairingReport(report)}
+              onOpenDetailModal={(report) => setDetailReport(report)}
+            />
+          )}
+
+          {safeTab === 'equipo' && (
+            <TeamRolesView
+              currentUser={currentUser}
+              cloudUsers={cloudUsers}
+              cloudInvites={cloudInvites}
+              operarioRoster={operarioRoster}
+              onNotify={showToast}
+            />
+          )}
+
+          {safeTab === 'metricas' && (
+            <MetricsView
+              reports={reports}
+              currency={currency}
+              ratesState={ratesState}
+              onChangeCurrency={handleChangeCurrency}
+              onRefreshRates={handleRefreshRates}
+              onSaveManualRates={handleSaveManualRates}
+              onClearManualRates={handleClearManualRates}
+              onNavigateToVerifications={() => setActiveTab('verificacion')}
+            />
+          )}
+        </>
+      )}
+
 
       {isLoginOpen && (
         <LoginModal
@@ -731,17 +724,6 @@ export default function App() {
           onSignOut={handleSignOut}
           onNotify={showToast}
           onClose={() => setIsHierarchyOpen(false)}
-        />
-      )}
-
-      {isNewReportOpen && (
-        <NewReportModal
-          offlineMode={!isOnline}
-          mediaConfig={mediaConfig}
-          currentUser={currentUser}
-          onClose={() => setIsNewReportOpen(false)}
-          onSaveReport={handleSaveNewReport}
-          nextReportNumber={reports.length + 1}
         />
       )}
 
@@ -792,6 +774,6 @@ export default function App() {
           onOpenVerificationModal={(report) => setVerifyingReport(report)}
         />
       )}
-    </div>
+    </AppShell>
   );
 }

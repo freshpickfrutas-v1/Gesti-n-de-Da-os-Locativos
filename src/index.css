@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-afc-indigo: #213182;
-  --color-afc-indigo-dark: #192563;
-  --color-afc-indigo-soft: #EEF1FA;
-  --color-afc-leaf: #46922B;
+  --color-afc-indigo: #2E6A35;
+  --color-afc-indigo-dark: #23542A;
+  --color-afc-indigo-soft: #EEF3E7;
+  --color-afc-leaf: #3A8A3A;
   --color-afc-leaf-dark: #33701D;
-  --color-afc-leaf-soft: #EDF7E8;
+  --color-afc-leaf-soft: #E5EFDB;
 }
 
 @layer utilities {

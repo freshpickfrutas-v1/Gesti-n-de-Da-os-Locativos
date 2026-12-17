@@ -133,7 +133,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 
       <div
         onClick={() => uploadProgress === null && inputRef.current?.click()}
-        className="border-2 border-dashed border-slate-300 hover:border-[#213182] rounded-xl p-4 sm:p-6 text-center bg-slate-50/70 hover:bg-[#EEF1FA]/50 cursor-pointer transition-all group"
+        className="border-2 border-dashed border-slate-300 hover:border-[#2E6A35] rounded-xl p-4 sm:p-6 text-center bg-slate-50/70 hover:bg-[#EEF3E7]/50 cursor-pointer transition-all group"
       >
         <input
           ref={inputRef}
@@ -144,12 +144,12 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           onChange={handleFilesSelected}
         />
         <div className="flex flex-col items-center justify-center gap-2">
-          <div className="flex items-center gap-2 p-2.5 rounded-full bg-white shadow-2xs group-hover:scale-105 transition-transform text-[#46922B]">
+          <div className="flex items-center gap-2 p-2.5 rounded-full bg-white shadow-2xs group-hover:scale-105 transition-transform text-[#3A8A3A]">
             <Camera className="w-5 h-5" />
             {videoReady && (
               <>
                 <span className="text-xs font-bold text-slate-300">/</span>
-                <Film className="w-5 h-5 text-[#213182]" />
+                <Film className="w-5 h-5 text-[#2E6A35]" />
               </>
             )}
           </div>
@@ -170,12 +170,12 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
           {uploadProgress !== null ? (
             <div className="w-48 h-2 rounded-full bg-slate-200 overflow-hidden mt-1">
               <div
-                className="h-full bg-[#213182] transition-all"
+                className="h-full bg-[#2E6A35] transition-all"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#213182] mt-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2E6A35] mt-1">
               <Upload className="w-3.5 h-3.5" />
               Subir desde dispositivo
             </span>
@@ -192,7 +192,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
 
       <div className="bg-slate-100/80 rounded-lg p-2.5 border border-slate-200">
         <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1 mb-1.5">
-          <Sparkles className="w-3 h-3 text-[#46922B]" />
+          <Sparkles className="w-3 h-3 text-[#3A8A3A]" />
           {videoReady
             ? '¿Deseas adjuntar una muestra fotográfica o video agrícola de prueba?'
             : '¿Deseas adjuntar una muestra fotográfica agrícola de prueba?'}
@@ -205,12 +205,12 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
               key={idx}
               type="button"
               onClick={() => handleAddSample(sample)}
-              className="text-[11px] font-medium bg-white hover:bg-[#EDF7E8] text-slate-700 hover:text-[#33701D] border border-slate-300 px-2.5 py-1 rounded-md transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+              className="text-[11px] font-medium bg-white hover:bg-[#E5EFDB] text-slate-700 hover:text-[#2E6A2E] border border-slate-300 px-2.5 py-1 rounded-md transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
             >
               {sample.type === 'video' ? (
-                <Film className="w-3 h-3 text-[#213182]" />
+                <Film className="w-3 h-3 text-[#2E6A35]" />
               ) : (
-                <Camera className="w-3 h-3 text-[#46922B]" />
+                <Camera className="w-3 h-3 text-[#3A8A3A]" />
               )}
               <span>+ {sample.title}</span>
             </button>
@@ -259,8 +259,8 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                   <span
                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                       item.type === 'video'
-                        ? 'bg-[#EEF1FA] text-[#213182]'
-                        : 'bg-[#EDF7E8] text-[#33701D]'
+                        ? 'bg-[#EEF3E7] text-[#2E6A35]'
+                        : 'bg-[#E5EFDB] text-[#2E6A2E]'
                     }`}
                   >
                     {item.type === 'video' ? 'Video Grabado' : 'Fotografía'}
@@ -277,7 +277,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                   value={item.caption || ''}
                   onChange={(e) => handleCaptionChange(item.id, e.target.value)}
                   placeholder="Añadir nota explicativa..."
-                  className="w-full text-xs text-slate-800 border-b border-slate-200 focus:border-[#213182] focus:outline-hidden py-0.5 bg-transparent"
+                  className="w-full text-xs text-slate-800 border-b border-slate-200 focus:border-[#2E6A35] focus:outline-hidden py-0.5 bg-transparent"
                 />
                 <p className="text-[10px] text-slate-400 truncate mt-1">
                   {item.fileName || 'Archivo multimedia'}

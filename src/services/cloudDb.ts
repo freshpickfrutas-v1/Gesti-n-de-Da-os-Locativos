@@ -1859,6 +1859,26 @@ export async function toggleUserActiveInCloud(
   }
 }
 
+export async function updateAccountInviteRoleInCloud(
+  invite: AccountInvite,
+  newRole: UserRole
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'account_invites', sanitizeId(invite.id)), {
+      role: newRole,
+      hierarchyLevel: getHierarchyLevelForRole(newRole),
+      roleLabel: getRoleLabelForRole(newRole),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
+      `account_invites/${invite.id}`
+    );
+  }
+}
+
 export async function deleteAccountInviteInCloud(
   inviteId: string
 ): Promise<void> {

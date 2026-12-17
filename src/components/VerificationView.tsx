@@ -69,11 +69,11 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
       <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-xl bg-[#EDF7E8] text-[#33701D] shrink-0">
+            <span className="p-2.5 rounded-xl bg-[#E5EFDB] text-[#2E6A2E] shrink-0">
               <Award className="w-6 h-6" />
             </span>
             <div>
-              <h1 className="text-lg sm:text-2xl font-black text-slate-900 font-['Outfit']">
+              <h1 className="text-lg sm:text-2xl font-black text-slate-900">
                 Demostración y Verificación de Zonas Reparadas
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -95,10 +95,10 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                 </div>
               </div>
             </div>
-            <div className="px-3.5 py-2 rounded-xl bg-[#EDF7E8] border border-[#46922B]/25 text-[#1F4A11] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#46922B] shrink-0" />
+            <div className="px-3.5 py-2 rounded-xl bg-[#E5EFDB] border border-[#3A8A3A]/25 text-[#1F4224] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#3A8A3A] shrink-0" />
               <div>
-                <div className="text-[11px] font-medium text-[#33701D]">
+                <div className="text-[11px] font-medium text-[#2E6A2E]">
                   Verificadas
                 </div>
                 <div className="text-sm sm:text-base font-extrabold tabular-nums">
@@ -117,7 +117,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
               onClick={() => setFilter('all')}
               className={`min-h-[40px] px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 filter === 'all'
-                  ? 'bg-[#213182] text-white'
+                  ? 'bg-[#2E6A35] text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -142,8 +142,8 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
               onClick={() => setFilter('verified')}
               className={`min-h-[40px] px-3 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 filter === 'verified'
-                  ? 'bg-[#46922B] text-white'
-                  : 'bg-[#EDF7E8] text-[#33701D] hover:bg-[#E1F2D9]'
+                  ? 'bg-[#3A8A3A] text-white'
+                  : 'bg-[#E5EFDB] text-[#2E6A2E] hover:bg-[#E1F2D9]'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -158,7 +158,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
               placeholder="Buscar zona o código..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[40px] bg-slate-50 text-xs rounded-xl pl-9 pr-3 py-2 border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182]"
+              className="w-full min-h-[40px] bg-slate-50 text-xs rounded-xl pl-9 pr-3 py-2 border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]"
             />
           </div>
         </div>
@@ -186,12 +186,12 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
               <div
                 key={report.id}
                 id={`rep-card-${report.id}`}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:border-[#213182]/40 transition-all"
+                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:border-[#2E6A35]/40 transition-all"
               >
                 <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/50">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono font-bold text-[#213182] tabular-nums">
+                      <span className="font-mono font-bold text-[#2E6A35] tabular-nums">
                         {report.code}
                       </span>
                       <span className="text-slate-400">·</span>
@@ -199,7 +199,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                         {report.zone}
                       </span>
                       {isVerified && (
-                        <span className="inline-flex items-center gap-1 font-bold text-[#33701D]">
+                        <span className="inline-flex items-center gap-1 font-bold text-[#2E6A2E]">
                           · <CheckCircle2 className="w-3.5 h-3.5" />
                           Verificada Oficialmente
                         </span>
@@ -237,7 +237,7 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                         id={`btn-auditar-${report.id}`}
                         type="button"
                         onClick={() => onOpenVerificationModal(report)}
-                        className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#46922B] hover:bg-[#33701D] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                        className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                       >
                         <ShieldCheck className="w-4 h-4" />
                         Auditar y Aprobar
@@ -265,28 +265,28 @@ export const VerificationView: React.FC<VerificationViewProps> = ({
                   />
 
                   {isVerified && report.verifiedBy && (
-                    <div className="mt-4 p-3.5 rounded-xl bg-[#EDF7E8]/80 border border-[#46922B]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                    <div className="mt-4 p-3.5 rounded-xl bg-[#E5EFDB]/80 border border-[#3A8A3A]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-[#46922B] text-white flex items-center justify-center font-bold shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#3A8A3A] text-white flex items-center justify-center font-bold shrink-0">
                           <CheckCircle2 className="w-5 h-5" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-[#1F4A11]">
+                          <p className="text-xs font-bold text-[#1F4224]">
                             Inspección Aprobada por: {report.verifiedBy.name} (
                             {report.verifiedBy.role.toUpperCase()})
                           </p>
-                          <p className="text-[11px] text-[#33701D] mt-0.5 tabular-nums">
+                          <p className="text-[11px] text-[#2E6A2E] mt-0.5 tabular-nums">
                             Fecha de Verificación:{' '}
                             {new Date(report.verifiedAt || '').toLocaleString()}
                           </p>
                           {report.verificationNotes && (
-                            <p className="text-xs text-slate-700 mt-1 italic bg-white/80 p-1.5 rounded border border-[#46922B]/20">
+                            <p className="text-xs text-slate-700 mt-1 italic bg-white/80 p-1.5 rounded border border-[#3A8A3A]/20">
                               «{report.verificationNotes}»
                             </p>
                           )}
                         </div>
                       </div>
-                      <span className="inline-block px-2.5 py-1 rounded-md bg-[#46922B] text-white text-[11px] font-bold tracking-wide shrink-0">
+                      <span className="inline-block px-2.5 py-1 rounded-md bg-[#3A8A3A] text-white text-[11px] font-bold tracking-wide shrink-0">
                         Sello de Conformidad
                       </span>
                     </div>

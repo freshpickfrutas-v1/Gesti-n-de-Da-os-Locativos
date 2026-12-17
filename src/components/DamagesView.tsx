@@ -1,472 +1,474 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
-  Clock,
-  OctagonAlert,
+  ChevronRight,
+  ClipboardList,
+  Coins,
+  MoreHorizontal,
   Plus,
-  RefreshCw,
   Search,
-  SlidersHorizontal,
-  Sparkles,
+  Users,
   Wrench,
+  Check,
 } from 'lucide-react';
-import { DAMAGE_CATEGORIES, ZONE_GROUPS } from '../data/seedData';
-import { DamageReport, User } from '../types';
-import { DamageCard } from './DamageCard';
+import { ZONE_GROUPS } from '../data/seedData';
+import { CurrencyCode, DamageReport, DamageStatus, User } from '../types';
+import type { ReportsPreset } from './SupervisionPanel';
+import {
+  STATUS_META,
+  formatCompactMoney,
+  formatPlainMoney,
+  formatShortDate,
+  isOpenReport,
+  parseZoneLabel,
+  reportCost,
+  reportPermissions,
+} from './ui/reportMeta';
+import { getReportCostInCurrency } from '../services/currency';
 
 interface DamagesViewProps {
   reports: DamageReport[];
   currentUser: User;
+  currency: CurrencyCode;
+  rates: Record<CurrencyCode, number>;
+  preset?: ReportsPreset | null;
   onOpenNewReport: () => void;
   onViewDetail: (report: DamageReport) => void;
   onAssign: (report: DamageReport) => void;
   onRepair: (report: DamageReport) => void;
   onVerify: (report: DamageReport) => void;
-  onNavigateToVerifications: () => void;
 }
+
+const STATUS_FILTERS: Array<{ value: 'all' | 'open' | DamageStatus; label: string }> = [
+  { value: 'all', label: 'Todos los estados' },
+  { value: 'open', label: 'Solo abiertos (sin aprobar)' },
+  { value: 'reportado', label: 'Abierto' },
+  { value: 'en_proceso', label: 'En reparación' },
+  { value: 'reparado', label: 'Por verificar' },
+  { value: 'verificado', label: 'Aprobado' },
+  { value: 'rechazado', label: 'Con observaciones' },
+];
+
+const PRIORITY_DOT: Record<string, string> = {
+  alta: 'bg-[#D92D20]',
+  media: 'bg-[#E0A21B]',
+  baja: 'bg-[#94A3B8]',
+};
+
+const RowMenu: React.FC<{
+  report: DamageReport;
+  currentUser: User;
+  onViewDetail: (r: DamageReport) => void;
+  onAssign: (r: DamageReport) => void;
+  onRepair: (r: DamageReport) => void;
+  onVerify: (r: DamageReport) => void;
+}> = ({ report, currentUser, onViewDetail, onAssign, onRepair, onVerify }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const perms = reportPermissions(report, currentUser);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+  const item = (label: string, onClick: () => void) => (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={(e) => {
+        e.stopPropagation();
+        setOpen(false);
+        onClick();
+      }}
+      className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-[#F4F1EA] cursor-pointer"
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div ref={ref} className="relative" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        aria-label={`Acciones de ${report.code}`}
+        onClick={() => setOpen((v) => !v)}
+        className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-[#F4F1EA] cursor-pointer"
+      >
+        <MoreHorizontal className="w-4 h-4" />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-48 bg-white border border-[#E6E1D6] rounded-xl shadow-xl p-1">
+          {item('Ver detalle', () => onViewDetail(report))}
+          {perms.canAssign && item('Asignar cuadrilla', () => onAssign(report))}
+          {perms.canRepair && item('Reportar arreglo', () => onRepair(report))}
+          {perms.canAudit && item('Aprobar reparación', () => onVerify(report))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const DamagesView: React.FC<DamagesViewProps> = ({
   reports,
   currentUser,
+  currency,
+  rates,
+  preset,
   onOpenNewReport,
   onViewDetail,
   onAssign,
   onRepair,
   onVerify,
-  onNavigateToVerifications,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [priorityFilter, setPriorityFilter] = useState<string>('all');
-  const [zoneFilter, setZoneFilter] = useState<string>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const isOperario = currentUser.role === 'operario';
+  const [zoneFilter, setZoneFilter] = useState<string>(preset?.zone || 'all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | DamageStatus>(preset?.status || 'all');
+  const [query, setQuery] = useState(preset?.query || '');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!preset) return;
+    setZoneFilter(preset.zone || 'all');
+    setStatusFilter(preset.status || 'all');
+    setQuery(preset.query || '');
+  }, [preset]);
 
   const currentUid = currentUser.uid || currentUser.id;
-  // Level 3 Operario sees ONLY reports they created or tasks assigned to them
-  const scopedReports =
-    currentUser.role === 'operario'
-      ? reports.filter(
-          (r) =>
-            r.reportedByUid === currentUid ||
-            r.reportedBy.id === currentUser.id ||
-            r.assignedToUid === currentUid ||
-            r.assignedTo?.id === currentUser.id
-        )
-      : reports;
+  const scoped = useMemo(
+    () =>
+      isOperario
+        ? reports.filter(
+            (r) =>
+              r.reportedByUid === currentUid ||
+              r.reportedBy.id === currentUser.id ||
+              r.assignedToUid === currentUid ||
+              r.assignedTo?.id === currentUser.id
+          )
+        : reports,
+    [reports, isOperario, currentUid, currentUser.id]
+  );
 
-  const filteredReports = scopedReports.filter((r) => {
-    if (statusFilter !== 'all' && r.status !== statusFilter) return false;
-    if (priorityFilter !== 'all' && r.priority !== priorityFilter) return false;
-    if (zoneFilter !== 'all' && r.zone !== zoneFilter) return false;
-    if (categoryFilter !== 'all' && r.category !== categoryFilter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const match =
-        r.title.toLowerCase().includes(q) ||
-        r.description.toLowerCase().includes(q) ||
-        r.code.toLowerCase().includes(q) ||
-        r.zone.toLowerCase().includes(q);
-      if (!match) return false;
-    }
-    return true;
-  });
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...scoped]
+      .filter((r) => {
+        const { zoneKey } = parseZoneLabel(r.zone);
+        if (zoneFilter !== 'all' && zoneKey !== zoneFilter) return false;
+        if (statusFilter === 'open' && !isOpenReport(r)) return false;
+        if (statusFilter !== 'all' && statusFilter !== 'open' && r.status !== statusFilter) return false;
+        if (q) {
+          const hay = [
+            r.code,
+            r.title,
+            r.description,
+            r.zone,
+            r.category,
+            r.specificLocation || '',
+            r.assignedTo?.name || '',
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => new Date(b.reportedAt).getTime() - new Date(a.reportedAt).getTime());
+  }, [scoped, zoneFilter, statusFilter, query]);
 
-  const pendingCount = scopedReports.filter(
-    (r) => r.status === 'reportado'
-  ).length;
-  const inProgressCount = scopedReports.filter(
-    (r) => r.status === 'en_proceso'
-  ).length;
-  const readyForVerifyCount = scopedReports.filter(
-    (r) => r.status === 'reparado'
-  ).length;
-  const verifiedCount = scopedReports.filter(
-    (r) => r.status === 'verificado'
-  ).length;
+  const openCount = scoped.filter(isOpenReport).length;
+  const estimatedOpenCost = scoped
+    .filter(isOpenReport)
+    .reduce((acc, r) => acc + getReportCostInCurrency(r, 'estimatedCost', currency, rates), 0);
+  const approvedCount = scoped.filter((r) => r.status === 'verificado').length;
 
-  const activeFilterCount = [
-    statusFilter !== 'all',
-    priorityFilter !== 'all',
-    zoneFilter !== 'all',
-    categoryFilter !== 'all',
-  ].filter(Boolean).length;
+  const selected = filtered.find((r) => r.id === selectedId) || null;
+  const selectedPerms = selected ? reportPermissions(selected, currentUser) : null;
 
-  const resetFilters = () => {
-    setSearchQuery('');
-    setStatusFilter('all');
-    setPriorityFilter('all');
-    setZoneFilter('all');
-    setCategoryFilter('all');
-  };
-
-  const hasActiveFilters = activeFilterCount > 0 || searchQuery.trim() !== '';
+  const zoneChip = (zoneKey: string) => (
+    <span className="inline-flex px-2.5 py-1 rounded-lg bg-[#DCE8CF] text-[#1F3A24] text-[11px] font-bold whitespace-nowrap">
+      Zona {zoneKey || '—'}
+    </span>
+  );
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <ClipboardList className="w-8 h-8 text-[#1F3A24] mt-1 shrink-0" strokeWidth={1.7} />
+          <div>
+            <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#1F3A24]">
+              {isOperario ? 'Mis reportes' : 'Reportes de daños'}
+            </h1>
+            <p className="text-sm text-slate-600 mt-0.5">
+              {isOperario
+                ? 'Los daños que reportaste y los arreglos que te asignaron.'
+                : 'Consulta, gestiona y aprueba las reparaciones registradas en cada zona y válvula.'}
+            </p>
+          </div>
+        </div>
         <button
           type="button"
-          onClick={() =>
-            setStatusFilter(statusFilter === 'reportado' ? 'all' : 'reportado')
-          }
-          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-            statusFilter === 'reportado'
-              ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-slate-700'
-              : 'bg-white border-slate-200 hover:border-slate-400'
-          }`}
+          onClick={onOpenNewReport}
+          className="hidden sm:inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-sm font-bold shadow-sm cursor-pointer shrink-0"
         >
-          <div className="flex items-center justify-between">
-            <span
-              className={`text-xs font-semibold ${
-                statusFilter === 'reportado'
-                  ? 'text-slate-300'
-                  : 'text-slate-500'
-              }`}
-            >
-              Pendientes
-            </span>
-            <Clock
-              className={`w-4 h-4 ${
-                statusFilter === 'reportado'
-                  ? 'text-slate-300'
-                  : 'text-slate-400'
-              }`}
-            />
-          </div>
-          <div className="text-2xl font-black mt-1.5 font-['Outfit'] tabular-nums">
-            {pendingCount}
-          </div>
-          <p
-            className={`text-[11px] sm:text-xs mt-0.5 ${
-              statusFilter === 'reportado'
-                ? 'text-slate-300'
-                : 'text-slate-500'
-            }`}
-          >
-            Por asignar cuadrilla
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            setStatusFilter(
-              statusFilter === 'en_proceso' ? 'all' : 'en_proceso'
-            )
-          }
-          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-            statusFilter === 'en_proceso'
-              ? 'bg-[#213182] text-white border-[#213182] ring-2 ring-[#213182]/40'
-              : 'bg-white border-slate-200 hover:border-[#213182]/50'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span
-              className={`text-xs font-semibold ${
-                statusFilter === 'en_proceso'
-                  ? 'text-indigo-200'
-                  : 'text-[#213182]'
-              }`}
-            >
-              En Reparación
-            </span>
-            <Wrench
-              className={`w-4 h-4 ${
-                statusFilter === 'en_proceso'
-                  ? 'text-indigo-200'
-                  : 'text-[#213182]'
-              }`}
-            />
-          </div>
-          <div
-            className={`text-2xl font-black mt-1.5 font-['Outfit'] tabular-nums ${
-              statusFilter === 'en_proceso' ? 'text-white' : 'text-[#213182]'
-            }`}
-          >
-            {inProgressCount}
-          </div>
-          <p
-            className={`text-[11px] sm:text-xs mt-0.5 ${
-              statusFilter === 'en_proceso'
-                ? 'text-indigo-200'
-                : 'text-slate-500'
-            }`}
-          >
-            Trabajos en ejecución
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (currentUser.role === 'operario') {
-              setStatusFilter(
-                statusFilter === 'reparado' ? 'all' : 'reparado'
-              );
-            } else {
-              onNavigateToVerifications();
-            }
-          }}
-          className="p-3.5 sm:p-4 rounded-2xl border text-left bg-amber-50/70 border-amber-300 hover:bg-amber-100/70 transition-all cursor-pointer group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-800 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              Por Verificar
-            </span>
-            {currentUser.role !== 'operario' && (
-              <span className="hidden sm:inline text-xs font-bold text-amber-800 group-hover:translate-x-0.5 transition-transform">
-                Ver →
-              </span>
-            )}
-          </div>
-          <div className="text-2xl font-black mt-1.5 font-['Outfit'] tabular-nums text-amber-950">
-            {readyForVerifyCount}
-          </div>
-          <p className="text-[11px] sm:text-xs text-amber-800 mt-0.5">
-            Listos para auditar
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            setStatusFilter(
-              statusFilter === 'verificado' ? 'all' : 'verificado'
-            )
-          }
-          className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-            statusFilter === 'verificado'
-              ? 'bg-[#46922B] text-white border-[#46922B] ring-2 ring-[#46922B]/40'
-              : 'bg-white border-slate-200 hover:border-[#46922B]/50'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span
-              className={`text-xs font-semibold ${
-                statusFilter === 'verificado'
-                  ? 'text-green-100'
-                  : 'text-[#33701D]'
-              }`}
-            >
-              Verificados
-            </span>
-            <CheckCircle2
-              className={`w-4 h-4 ${
-                statusFilter === 'verificado'
-                  ? 'text-green-100'
-                  : 'text-[#46922B]'
-              }`}
-            />
-          </div>
-          <div
-            className={`text-2xl font-black mt-1.5 font-['Outfit'] tabular-nums ${
-              statusFilter === 'verificado'
-                ? 'text-white'
-                : 'text-[#33701D]'
-            }`}
-          >
-            {verifiedCount}
-          </div>
-          <p
-            className={`text-[11px] sm:text-xs mt-0.5 ${
-              statusFilter === 'verificado'
-                ? 'text-green-100'
-                : 'text-slate-500'
-            }`}
-          >
-            Aprobados con garantía
-          </p>
+          <Plus className="w-4 h-4" /> Reporte en campo
         </button>
       </div>
 
-      {/* Search & Collapsible Filters on Mobile */}
-      <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-2xs space-y-3">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Buscar código, zona o título..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[42px] text-xs sm:text-sm bg-slate-50 rounded-xl pl-9 pr-3 py-2 border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182]"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowMobileFilters((v) => !v)}
-            className={`md:hidden inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl border text-xs font-bold shrink-0 cursor-pointer transition-colors ${
-              showMobileFilters || activeFilterCount > 0
-                ? 'bg-[#EEF1FA] border-[#213182]/30 text-[#213182]'
-                : 'bg-slate-50 border-slate-300 text-slate-700'
-            }`}
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-            <span>Filtros</span>
-            {activeFilterCount > 0 && (
-              <span className="tabular-nums font-extrabold">
-                ({activeFilterCount})
-              </span>
-            )}
-          </button>
-
-          <div className="hidden md:flex items-center gap-2 shrink-0">
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 font-semibold px-2.5 py-2 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                title="Limpiar filtros"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                Limpiar
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenNewReport}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-4 h-4" />
-              Nuevo Reporte de Daño
-            </button>
-          </div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="bg-white rounded-2xl border border-[#E6E1D6] p-3 sm:p-3.5 flex items-center gap-3 min-w-0">
+          <span className="hidden sm:flex w-12 h-12 rounded-xl bg-[#FBE3D3] items-center justify-center shrink-0">
+            <Wrench className="w-6 h-6 text-[#D9662B]" />
+          </span>
+          <span className="hidden sm:block w-px self-stretch bg-[#EFEBE2]" aria-hidden />
+          <span className="min-w-0">
+            <span className="block text-lg sm:text-2xl font-extrabold tabular-nums text-[#1F3A24] truncate">{openCount}</span>
+            <span className="block text-[10px] sm:text-xs text-slate-600 leading-tight">Reportes abiertos</span>
+          </span>
         </div>
+        <div className="bg-white rounded-2xl border border-[#E6E1D6] p-3 sm:p-3.5 flex items-center gap-3 min-w-0">
+          <span className="hidden sm:flex w-12 h-12 rounded-xl bg-[#E5EFDB] items-center justify-center shrink-0">
+            <Coins className="w-6 h-6 text-[#2E6A35]" />
+          </span>
+          <span className="hidden sm:block w-px self-stretch bg-[#EFEBE2]" aria-hidden />
+          <span className="min-w-0">
+            <span className="block text-lg sm:text-2xl font-extrabold tabular-nums text-[#1F3A24] truncate">
+              <span className="sm:hidden">{formatCompactMoney(estimatedOpenCost)}</span>
+              <span className="hidden sm:inline">{formatPlainMoney(estimatedOpenCost, currency)}</span>
+            </span>
+            <span className="block text-[10px] sm:text-xs text-slate-600 leading-tight">Costo estimado de reparación</span>
+          </span>
+        </div>
+        <div className="bg-white rounded-2xl border border-[#E6E1D6] p-3 sm:p-3.5 flex items-center gap-3 min-w-0">
+          <span className="hidden sm:flex w-12 h-12 rounded-xl bg-[#E5EFDB] items-center justify-center shrink-0">
+            <CheckCircle2 className="w-6 h-6 text-[#2E6A35]" />
+          </span>
+          <span className="hidden sm:block w-px self-stretch bg-[#EFEBE2]" aria-hidden />
+          <span className="min-w-0">
+            <span className="block text-lg sm:text-2xl font-extrabold tabular-nums text-[#1F3A24] truncate">{approvedCount}</span>
+            <span className="block text-[10px] sm:text-xs text-slate-600 leading-tight">Reparaciones aprobadas</span>
+          </span>
+        </div>
+      </div>
 
-        <div
-          className={`${
-            showMobileFilters ? 'grid' : 'hidden md:grid'
-          } grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 text-xs`}
-        >
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-              Sector / Zona:
-            </label>
-            <select
-              aria-label="Filtrar por sector o zona agrícola"
-              value={zoneFilter}
-              onChange={(e) => setZoneFilter(e.target.value)}
-              className="w-full min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
-            >
-              <option value="all">Todas las Zonas</option>
-              {ZONE_GROUPS.map((group) => (
-                <optgroup key={group.zoneKey} label={group.zoneLabel}>
-                  {group.items.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.optionLabel}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0">
+          {['all', ...ZONE_GROUPS.map((g) => g.zoneKey)].map((z) => {
+            const active = zoneFilter === z;
+            return (
+              <button
+                key={z}
+                type="button"
+                onClick={() => setZoneFilter(z)}
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#2E6A35] border-[#2E6A35] text-white'
+                    : 'bg-white border-[#E6E1D6] text-[#1F3A24] hover:border-[#C9DBB8]'
+                }`}
+              >
+                {z === 'all' ? 'Todas' : `Zona ${z}`}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex gap-2 w-full lg:w-auto">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+            aria-label="Filtrar por estado"
+            className="min-h-[40px] px-3 rounded-xl border border-[#E6E1D6] bg-white text-xs font-semibold text-[#1F3A24] focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]/40"
+          >
+            {STATUS_FILTERS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <label className="relative flex-1 lg:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar reporte (válvula, daño, cuadrilla)"
+              className="w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[#E6E1D6] bg-white text-xs text-[#1F3A24] placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]/40"
+            />
+          </label>
+        </div>
+      </div>
 
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-              Estado:
-            </label>
-            <select
-              aria-label="Filtrar por estado del reporte"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
-            >
-              <option value="all">Todos los Estados</option>
-              <option value="reportado">Pendientes (Sin iniciar)</option>
-              <option value="en_proceso">En Reparación</option>
-              <option value="reparado">Listos para Verificación</option>
-              <option value="verificado">Verificados Oficialmente</option>
-              <option value="rechazado">Con Observaciones</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-              Prioridad:
-            </label>
-            <select
-              aria-label="Filtrar por nivel de prioridad"
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-              className="w-full min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
-            >
-              <option value="all">Todas las Prioridades</option>
-              <option value="alta">Alta</option>
-              <option value="media">Media</option>
-              <option value="baja">Baja</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-              Tipo de Daño:
-            </label>
-            <select
-              aria-label="Filtrar por tipo o categoría de daño"
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full min-h-[40px] bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
-            >
-              <option value="all">Todas las Categorías</option>
-              {DAMAGE_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {hasActiveFilters && (
-            <div className="md:hidden sm:col-span-2 flex justify-end">
+      {/* Tabla (computador) */}
+      <div className="hidden md:block bg-white rounded-2xl border border-[#E6E1D6] overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-[#FAF8F3] text-left text-[#1F3A24]">
+                {!isOperario && <th className="w-10 pl-4 py-3" />}
+                <th className="px-3 py-3 font-bold">Zona</th>
+                <th className="px-3 py-3 font-bold">Válvula</th>
+                <th className="px-3 py-3 font-bold">Daño</th>
+                <th className="px-3 py-3 font-bold">Estado</th>
+                <th className="px-3 py-3 font-bold">Cuadrilla</th>
+                <th className="px-3 py-3 font-bold text-right">Costo</th>
+                <th className="w-12 pr-3 py-3" />
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((r) => {
+                const { zoneKey, valve } = parseZoneLabel(r.zone);
+                const meta = STATUS_META[r.status];
+                const cost = reportCost(r, currency, rates);
+                const isSel = selectedId === r.id;
+                return (
+                  <tr
+                    key={r.id}
+                    onClick={() => onViewDetail(r)}
+                    className={`border-t border-[#EFEBE2] cursor-pointer ${isSel ? 'bg-[#F2F7EC]' : 'hover:bg-[#FAF8F3]'}`}
+                  >
+                    {!isOperario && (
+                      <td className="pl-4 py-2.5" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isSel}
+                          onChange={() => setSelectedId(isSel ? null : r.id)}
+                          aria-label={`Seleccionar ${r.code}`}
+                          className="w-4 h-4 accent-[#2E6A35] cursor-pointer"
+                        />
+                      </td>
+                    )}
+                    <td className="px-3 py-2.5">{zoneChip(zoneKey)}</td>
+                    <td className="px-3 py-2.5 font-semibold text-[#1F3A24] whitespace-nowrap">
+                      {valve ? `Válvula ${valve}` : '—'}
+                    </td>
+                    <td className="px-3 py-2.5 min-w-[200px]">
+                      <span className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_DOT[r.priority] || 'bg-slate-300'}`} title={`Prioridad ${r.priority}`} />
+                        <span className="font-semibold text-[#1F3A24]">{r.title}</span>
+                      </span>
+                      <span className="block pl-4 text-[10px] text-slate-500">
+                        {r.code} · {formatShortDate(r.reportedAt)}
+                        {r.specificLocation ? ` · ${r.specificLocation}` : ''}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${meta.chip}`}>
+                        {meta.label}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-[#1F3A24] whitespace-nowrap">{r.assignedTo?.name || '—'}</td>
+                    <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#1F3A24] whitespace-nowrap">
+                      {cost > 0 ? formatPlainMoney(cost, currency) : '—'}
+                    </td>
+                    <td className="pr-3 py-2.5">
+                      <RowMenu
+                        report={r}
+                        currentUser={currentUser}
+                        onViewDetail={onViewDetail}
+                        onAssign={onAssign}
+                        onRepair={onRepair}
+                        onVerify={onVerify}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {filtered.length === 0 && (
+          <p className="px-4 py-12 text-center text-sm text-slate-500">No hay reportes con estos filtros.</p>
+        )}
+        {!isOperario && (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-[#EFEBE2]">
+            <span className="text-xs text-slate-600">
+              {selected ? `1 reporte seleccionado · ${selected.code}` : `${filtered.length} reporte(s)`}
+            </span>
+            <div className="flex gap-2">
               <button
                 type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-semibold px-3 py-2 rounded-lg bg-slate-100 cursor-pointer"
+                disabled={!selectedPerms?.canAssign}
+                onClick={() => selected && onAssign(selected)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#2E6A35] text-[#1F3A24] text-xs font-bold hover:bg-[#F2F7EC] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                Restablecer filtros
+                <Users className="w-4 h-4" /> Asignar cuadrilla
+              </button>
+              <button
+                type="button"
+                disabled={!selectedPerms?.canAudit}
+                onClick={() => selected && onVerify(selected)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                title={selected && !selectedPerms?.canAudit ? 'Solo se aprueban reparaciones en estado "Por verificar"' : undefined}
+              >
+                <Check className="w-4 h-4" /> Aprobar reparación
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {filteredReports.length === 0 ? (
-        <div className="bg-white rounded-2xl p-10 sm:p-12 text-center border border-slate-200">
-          <OctagonAlert className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <h3 className="text-sm font-bold text-slate-800">
-            No se encontraron daños con los filtros seleccionados
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Intenta cambiar los filtros o crear un nuevo reporte de daño
-            locativo.
+      {/* Lista (celular) */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.length === 0 && (
+          <p className="py-10 text-center text-sm text-slate-500 bg-white rounded-2xl border border-[#E6E1D6]">
+            No hay reportes con estos filtros.
           </p>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-4 min-h-[44px] px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-colors cursor-pointer"
-          >
-            Restablecer Filtros
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {filteredReports.map((report) => (
-            <DamageCard
-              key={report.id}
-              report={report}
-              currentUser={currentUser}
-              onViewDetail={onViewDetail}
-              onAssign={onAssign}
-              onRepair={onRepair}
-              onVerify={onVerify}
-            />
-          ))}
-        </div>
-      )}
+        )}
+        {filtered.map((r) => {
+          const { zoneKey, valve } = parseZoneLabel(r.zone);
+          const meta = STATUS_META[r.status];
+          const cost = reportCost(r, currency, rates);
+          const perms = reportPermissions(r, currentUser);
+          return (
+            <div key={r.id} className="bg-white rounded-2xl border border-[#E6E1D6] p-3.5">
+              <button type="button" onClick={() => onViewDetail(r)} className="w-full text-left cursor-pointer">
+                <div className="flex items-center gap-2">
+                  {zoneChip(zoneKey)}
+                  <span className="text-xs font-bold text-[#1F3A24]">{valve ? `Válvula ${valve}` : ''}</span>
+                  <span className={`ml-auto px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${meta.chip}`}>
+                    {meta.label}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-start gap-2">
+                  <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${PRIORITY_DOT[r.priority] || 'bg-slate-300'}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-[#1F3A24] leading-snug">{r.title}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {r.code} · {formatShortDate(r.reportedAt)}
+                      {r.specificLocation ? ` · ${r.specificLocation}` : ''}
+                    </p>
+                    <p className="text-[11px] text-slate-600 mt-1">
+                      {r.assignedTo?.name ? `Cuadrilla: ${r.assignedTo.name}` : 'Sin cuadrilla'}
+                      {cost > 0 ? ` · ${formatPlainMoney(cost, currency)}` : ''}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 mt-1 shrink-0" />
+                </div>
+              </button>
+              {(perms.canAssign || perms.canRepair || perms.canAudit) && (
+                <div className="mt-3 pt-3 border-t border-[#EFEBE2] flex gap-2">
+                  {perms.canAssign && (
+                    <button type="button" onClick={() => onAssign(r)} className="flex-1 min-h-[40px] rounded-xl border border-[#2E6A35] text-[#1F3A24] text-xs font-bold cursor-pointer">
+                      Asignar
+                    </button>
+                  )}
+                  {perms.canRepair && (
+                    <button type="button" onClick={() => onRepair(r)} className="flex-1 min-h-[40px] rounded-xl bg-[#E5EFDB] text-[#1F3A24] text-xs font-bold cursor-pointer">
+                      Reportar arreglo
+                    </button>
+                  )}
+                  {perms.canAudit && (
+                    <button type="button" onClick={() => onVerify(r)} className="flex-1 min-h-[40px] rounded-xl bg-[#2E6A35] text-white text-xs font-bold cursor-pointer">
+                      Aprobar
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

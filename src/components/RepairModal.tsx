@@ -118,16 +118,16 @@ export const RepairModal: React.FC<RepairModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
       <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 my-6">
-        <div className="bg-[#213182] text-white px-5 py-4 flex items-center justify-between">
+        <div className="bg-[#2E6A35] text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-white/15 shrink-0">
               <Wrench className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold tracking-tight font-['Outfit']">
+              <h2 className="text-base font-extrabold tracking-tight">
                 Registrar Solución y Evidencia de Reparación
               </h2>
-              <p className="text-xs text-indigo-200">
+              <p className="text-xs text-emerald-200">
                 {report.code} · {report.title}
               </p>
             </div>
@@ -135,7 +135,7 @@ export const RepairModal: React.FC<RepairModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -172,7 +172,7 @@ export const RepairModal: React.FC<RepairModalProps> = ({
                 if (errorMsg) setErrorMsg(null);
               }}
               placeholder="Describa el trabajo técnico: qué pieza se cambió, cómo se solucionó la avería..."
-              className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182]"
+              className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]"
             />
           </div>
 
@@ -191,14 +191,14 @@ export const RepairModal: React.FC<RepairModalProps> = ({
                 value={materialsUsed}
                 onChange={(e) => setMaterialsUsed(e.target.value)}
                 placeholder="Ej: 1 Codo PVC 3'', soldadura, 2 tornillos..."
-                className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182]"
+                className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]"
               />
             </div>
 
             {!isOperario && (
               <div>
                 <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
-                  <DollarSign className="w-3.5 h-3.5 text-[#46922B]" />
+                  <DollarSign className="w-3.5 h-3.5 text-[#3A8A3A]" />
                   Costo Real Incurrido ({currencyMeta.code})
                 </label>
                 <input
@@ -208,7 +208,7 @@ export const RepairModal: React.FC<RepairModalProps> = ({
                   value={actualCost}
                   onChange={(e) => setActualCost(Number(e.target.value))}
                   placeholder={currencyMeta.decimals === 0 ? '0' : '0.00'}
-                  className="w-full text-xs text-slate-900 font-bold p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#46922B] tabular-nums"
+                  className="w-full text-xs text-slate-900 font-bold p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#3A8A3A] tabular-nums"
                 />
                 {actualCost > 0 && (
                   <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
@@ -243,7 +243,7 @@ export const RepairModal: React.FC<RepairModalProps> = ({
               id="btn-guardar-reparacion"
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#46922B] hover:bg-[#33701D] disabled:opacity-60 text-white text-xs font-extrabold shadow-md transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] disabled:opacity-60 text-white text-xs font-extrabold shadow-md transition-colors cursor-pointer"
             >
               <Check className="w-4 h-4" />
               {isSubmitting

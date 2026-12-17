@@ -113,16 +113,16 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
         className="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-[#213182] text-white px-5 py-4 flex items-center justify-between">
+        <div className="bg-[#2E6A35] text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="p-2 rounded-xl bg-white/15 shrink-0">
               <UserCheck className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-extrabold tracking-tight truncate font-['Outfit']">
+              <h2 className="text-sm sm:text-base font-extrabold tracking-tight truncate">
                 Asignar Operario / Iniciar Reparación
               </h2>
-              <p className="text-xs text-indigo-200 truncate">
+              <p className="text-xs text-emerald-200 truncate">
                 {report.code} · {report.zone}
               </p>
             </div>
@@ -130,7 +130,7 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -153,7 +153,7 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
 
           <div>
             <label className="text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
-              <HardHat className="w-4 h-4 text-[#46922B]" />
+              <HardHat className="w-4 h-4 text-[#3A8A3A]" />
               Responsable o Cuadrilla Asignada *
             </label>
             <select
@@ -162,7 +162,7 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
                 setSelectedUid(e.target.value);
                 if (errorMsg) setErrorMsg(null);
               }}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#213182]"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]"
             >
               {candidates.map((c) => (
                 <option key={c.uid} value={c.uid}>
@@ -182,7 +182,7 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Ej: Cuadrilla de riego, revisar presión de válvula y cambiar acople..."
-              className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182]"
+              className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]"
             />
           </div>
 
@@ -198,7 +198,7 @@ export const AssignRepairModal: React.FC<AssignRepairModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-xs font-extrabold shadow-sm cursor-pointer"
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] disabled:opacity-60 text-white text-xs font-extrabold shadow-sm cursor-pointer"
             >
               <Wrench className="w-4 h-4" />
               <span>

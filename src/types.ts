@@ -193,5 +193,5 @@ export interface MediaCloudConfig {
   updatedByUid?: string;
 }
 
-export type ActiveTab = 'danos' | 'verificacion' | 'metricas';
+export type ActiveTab = 'panel' | 'danos' | 'campo' | 'verificacion' | 'metricas' | 'equipo';
 
