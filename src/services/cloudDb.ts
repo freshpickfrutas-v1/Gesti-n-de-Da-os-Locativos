@@ -485,7 +485,14 @@ export function subscribeToDamageReports(
     };
   }
 
-  const q = isBootstrap
+  // Niveles 1 y 2 (administración, gerencia y supervisión) ven todos los reportes.
+  const seesAll =
+    isBootstrap ||
+    ((currentUser.role === 'admin' ||
+      currentUser.role === 'gerente' ||
+      currentUser.role === 'supervisor') &&
+      currentUser.active !== false);
+  const q = seesAll
     ? query(collection(db, 'damage_reports'))
     : query(
         collection(db, 'damage_reports'),
@@ -532,7 +539,7 @@ export function subscribeToReportHistory(
     report.assignedToUid === uid &&
     report.reportedByUid !== uid;
 
-  const q = isBootstrap
+  const q = isBootstrap || currentUser.role !== 'operario'
     ? query(colRef)
     : currentUser.role === 'operario'
     ? isAssignedOnly
@@ -1166,8 +1173,10 @@ export function subscribeToAdminDirectories(
   }
 ): () => void {
   const uid = currentUser.uid || currentUser.id;
+  // La cuenta principal y cualquier Administrador activo administran el equipo.
   const isBootstrap =
-    currentUser.email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL;
+    currentUser.email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL ||
+    (currentUser.role === 'admin' && currentUser.active !== false);
 
   const unsubscribers: Array<() => void> = [];
 
