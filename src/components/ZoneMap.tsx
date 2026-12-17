@@ -1,26 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { ZONE_GROUPS } from '../data/seedData';
+import { CAMAS_POR_TABLA, bedsForValve, bedsInZone, tableLetter } from '../data/camas';
 import { DamageReport } from '../types';
 import { isOpenReport, parseZoneLabel } from './ui/reportMeta';
 
 type Pt = [number, number];
-
-/** Contorno suave (Catmull-Rom cerrado → curvas Bézier) a partir de puntos. */
-function smoothClosedPath(points: Pt[]): string {
-  const n = points.length;
-  let d = `M ${points[0][0]} ${points[0][1]}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = points[(i - 1 + n) % n];
-    const p1 = points[i];
-    const p2 = points[(i + 1) % n];
-    const p3 = points[(i + 2) % n];
-    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${p2[0]} ${p2[1]}`;
-  }
-  return `${d} Z`;
-}
 
 /** Reparte n puntos a lo largo de una línea quebrada. */
 function pointsAlong(line: Pt[], n: number): Pt[] {
@@ -43,34 +28,54 @@ function pointsAlong(line: Pt[], n: number): Pt[] {
   return out;
 }
 
-/** Plano esquemático de la finca (no está a escala). */
-const ZONE_SHAPES: Record<string, { outline: Pt[]; label: Pt; path: Pt[] }> = {
+const poly = (pts: Pt[]) => pts.map((p) => p.join(',')).join(' ');
+
+/**
+ * Plano de la finca trazado sobre la vista aérea (sin los galpones vecinos).
+ * Cada zona son sus bloques de invernaderos; las válvulas van en orden a lo
+ * largo de la línea "path" (posición aproximada, no exacta).
+ */
+const FARM_ZONES: Record<string, { blocks: Pt[][]; label: Pt; path: Pt[] }> = {
   A: {
-    outline: [[30, 44], [118, 20], [204, 30], [224, 70], [196, 104], [124, 120], [54, 136], [22, 96]],
-    label: [92, 58],
-    path: [[48, 108], [100, 92], [150, 100], [204, 72]],
+    blocks: [[[54, 428], [174, 410], [260, 442], [378, 460], [408, 468], [400, 560], [375, 628], [335, 625], [220, 540], [120, 480]]],
+    label: [250, 505],
+    path: [[92, 444], [180, 452], [262, 476], [338, 500], [372, 560], [362, 606]],
   },
   B: {
-    outline: [[242, 44], [330, 22], [420, 40], [442, 108], [404, 148], [330, 126], [272, 112], [234, 80]],
-    label: [338, 56],
-    path: [[258, 94], [310, 98], [362, 104], [420, 122]],
+    blocks: [[[167, 322], [293, 327], [398, 370], [378, 458], [260, 440], [174, 408]]],
+    label: [280, 372],
+    path: [[190, 392], [262, 404], [330, 418], [376, 408]],
   },
   C: {
-    outline: [[124, 140], [196, 118], [266, 122], [336, 142], [362, 178], [302, 206], [222, 214], [152, 200], [112, 172]],
-    label: [238, 150],
-    path: [[150, 180], [204, 170], [256, 176], [318, 164]],
+    blocks: [
+      [[263, 200], [300, 188], [350, 222], [396, 256], [446, 330], [438, 384], [410, 378], [372, 340], [330, 298], [290, 250]],
+      [[440, 312], [520, 330], [515, 395], [468, 395], [436, 352]],
+    ],
+    label: [474, 424],
+    path: [[296, 232], [350, 280], [404, 334], [462, 350], [500, 372]],
   },
   D: {
-    outline: [[18, 160], [96, 150], [112, 194], [152, 218], [212, 232], [216, 280], [120, 292], [40, 276], [14, 218]],
-    label: [70, 192],
-    path: [[38, 220], [80, 248], [132, 258], [194, 244]],
+    blocks: [
+      [[240, 80], [298, 95], [268, 150], [238, 186], [214, 240], [184, 300], [152, 352], [124, 396], [98, 426], [54, 426], [80, 372], [110, 300], [155, 222], [204, 130]],
+      [[237, 10], [300, 18], [288, 72], [236, 64]],
+    ],
+    label: [112, 238],
+    path: [[266, 42], [248, 118], [204, 206], [160, 300], [104, 398]],
   },
   E: {
-    outline: [[238, 232], [306, 222], [372, 190], [442, 164], [450, 232], [422, 286], [320, 292], [242, 282]],
-    label: [342, 222],
-    path: [[262, 266], [312, 260], [364, 254], [420, 232]],
+    blocks: [[[314, 62], [362, 92], [420, 140], [480, 186], [560, 258], [548, 345], [506, 332], [452, 296], [402, 262], [350, 222], [304, 160]]],
+    label: [506, 168],
+    path: [[328, 112], [396, 168], [460, 222], [518, 270], [536, 316]],
   },
 };
+
+/** Lagos y vía de acceso, solo como referencia visual. */
+const PONDS: Array<{ cx: number; cy: number; rx: number; ry: number }> = [
+  { cx: 242, cy: 254, rx: 21, ry: 27 },
+  { cx: 292, cy: 284, rx: 14, ry: 15 },
+  { cx: 184, cy: 296, rx: 16, ry: 11 },
+];
+const ROAD: Pt[] = [[392, 645], [404, 596], [424, 524], [448, 468], [474, 426], [520, 356], [560, 300]];
 
 interface ZoneMapProps {
   reports: DamageReport[];
@@ -81,15 +86,22 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
   const [scale, setScale] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
 
-  const openByValve = useMemo(() => {
-    const map = new Map<string, number>();
+  const { openByValve, openByValveTable } = useMemo(() => {
+    const byValve = new Map<string, number>();
+    const byTable = new Map<string, number>();
     for (const r of reports) {
       if (!isOpenReport(r)) continue;
       const { valve } = parseZoneLabel(r.zone);
-      if (valve) map.set(valve, (map.get(valve) || 0) + 1);
+      if (!valve) continue;
+      byValve.set(valve, (byValve.get(valve) || 0) + 1);
+      const t = (r.specificLocation || '').match(/Tabla\s+([A-Z])\b/i)?.[1]?.toUpperCase();
+      if (t) byTable.set(`${valve}|${t}`, (byTable.get(`${valve}|${t}`) || 0) + 1);
     }
-    return map;
+    return { openByValve: byValve, openByValveTable: byTable };
   }, [reports]);
+
+  const totalBeds = CAMAS_POR_TABLA.reduce((acc, b) => acc + b.tables.reduce((x, y) => x + y, 0), 0);
+  const totalTables = CAMAS_POR_TABLA.reduce((acc, b) => acc + b.tables.length, 0);
 
   const valves = ZONE_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, zone: g.zoneKey })));
   const damaged = valves.filter((v) => openByValve.has(v.valve.toUpperCase())).length;
@@ -100,38 +112,57 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
     <div className="bg-white rounded-2xl border border-[#E6E1D6] p-3 sm:p-4 flex flex-col">
       <div className="relative flex-1 overflow-auto rounded-xl">
         <div style={{ width: `${scale * 100}%` }} className="min-w-full transition-[width] duration-200">
-          <svg viewBox="0 0 460 300" className="w-full h-auto block" role="img" aria-label="Mapa de zonas y válvulas de la finca">
+          <svg
+            viewBox="40 0 535 648"
+            className={`w-full h-auto block mx-auto ${scale === 1 ? 'max-h-[560px]' : ''}`}
+            role="img"
+            aria-label="Plano de la finca con zonas y válvulas"
+          >
+            <defs>
+              <pattern id="afc-surcos" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-36)">
+                <rect width="7" height="7" fill="#DCE8CF" />
+                <line x1="0" y1="0" x2="0" y2="7" stroke="#C6D9B3" strokeWidth="2" />
+              </pattern>
+            </defs>
+            <rect x="40" y="0" width="535" height="648" rx="14" fill="#F1EEE4" />
+            <polyline points={poly(ROAD)} fill="none" stroke="#E2D9C3" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+            {PONDS.map((p, i) => (
+              <ellipse key={i} cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} fill="#BFD7E6" stroke="#A9C7DA" />
+            ))}
             {ZONE_GROUPS.map((g) => {
-              const shape = ZONE_SHAPES[g.zoneKey];
-              if (!shape) return null;
-              const pts = pointsAlong(shape.path, g.items.length);
+              const zone = FARM_ZONES[g.zoneKey];
+              if (!zone) return null;
               const zoneOpen = g.items.reduce((acc, i) => acc + (openByValve.get(i.valve.toUpperCase()) || 0), 0);
               return (
-                <g key={g.zoneKey}>
-                  <path
-                    d={smoothClosedPath(shape.outline)}
-                    fill="#DCE8CF"
-                    stroke="#C9DBB8"
-                    strokeWidth={1}
-                    className="cursor-pointer hover:fill-[#D2E2C2] transition-colors"
-                    onClick={() => onOpenReports({ zone: g.zoneKey })}
-                  >
-                    <title>{`Zona ${g.zoneKey}: ${g.items.length} válvulas · ${zoneOpen} daño(s) abiertos`}</title>
-                  </path>
-                  <polyline
-                    points={pts.map((p) => p.join(',')).join(' ')}
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth={1.6}
-                    strokeDasharray="4 4"
-                    pointerEvents="none"
-                  />
+                <g key={`b-${g.zoneKey}`} className="cursor-pointer" onClick={() => onOpenReports({ zone: g.zoneKey })}>
+                  {zone.blocks.map((b, i) => (
+                    <polygon
+                      key={i}
+                      points={poly(b)}
+                      fill="url(#afc-surcos)"
+                      stroke="#FFFFFF"
+                      strokeWidth={3}
+                      strokeLinejoin="round"
+                      className="hover:opacity-85 transition-opacity"
+                    />
+                  ))}
+                  <title>{`Zona ${g.zoneKey}: ${g.items.length} válvulas · ${bedsInZone(g.zoneKey).tables} tablas · ${bedsInZone(g.zoneKey).beds} camas · ${zoneOpen} daño(s) abiertos`}</title>
+                </g>
+              );
+            })}
+            {ZONE_GROUPS.map((g) => {
+              const zone = FARM_ZONES[g.zoneKey];
+              if (!zone) return null;
+              const pts = pointsAlong(zone.path, g.items.length);
+              return (
+                <g key={`v-${g.zoneKey}`}>
+                  <polyline points={poly(pts)} fill="none" stroke="#FFFFFF" strokeWidth={2} strokeDasharray="5 5" pointerEvents="none" />
                   <text
-                    x={shape.label[0]}
-                    y={shape.label[1]}
+                    x={zone.label[0]}
+                    y={zone.label[1]}
                     textAnchor="middle"
                     className="fill-[#1F3A24] font-extrabold"
-                    style={{ fontSize: 15 }}
+                    style={{ fontSize: 22, paintOrder: 'stroke', stroke: '#FFFFFF', strokeWidth: 5, strokeLinejoin: 'round' }}
                     pointerEvents="none"
                   >
                     {g.zoneLabel}
@@ -140,18 +171,9 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
                     const open = openByValve.get(item.valve.toUpperCase()) || 0;
                     const isSel = selected === item.valve;
                     return (
-                      <g
-                        key={item.valve}
-                        className="cursor-pointer"
-                        onClick={() => setSelected(isSel ? null : item.valve)}
-                      >
-                        <circle cx={pts[i][0]} cy={pts[i][1]} r={isSel ? 9 : 7} fill="#FFFFFF" />
-                        <circle
-                          cx={pts[i][0]}
-                          cy={pts[i][1]}
-                          r={isSel ? 7 : 5.5}
-                          fill={open ? '#E07A2E' : '#2F8F3A'}
-                        />
+                      <g key={item.valve} className="cursor-pointer" onClick={() => setSelected(isSel ? null : item.valve)}>
+                        <circle cx={pts[i][0]} cy={pts[i][1]} r={isSel ? 12 : 9.5} fill="#FFFFFF" />
+                        <circle cx={pts[i][0]} cy={pts[i][1]} r={isSel ? 9.5 : 7.5} fill={open ? '#E07A2E' : '#2F8F3A'} />
                         <title>{`Válvula ${item.valve} · ${item.variety}${open ? ` · ${open} daño(s) abierto(s)` : ' · operativa'}`}</title>
                       </g>
                     );
@@ -182,23 +204,57 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
       </div>
 
       {selectedItem ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F4F1EA] text-xs">
-          <span className="font-bold text-[#1F3A24]">
-            Zona {selectedItem.zone} · Válvula {selectedItem.valve} · {selectedItem.variety}
-            <span className="font-semibold text-slate-600">
-              {' — '}
-              {openByValve.get(selectedItem.valve.toUpperCase())
-                ? `${openByValve.get(selectedItem.valve.toUpperCase())} daño(s) abierto(s)`
-                : 'sin daños abiertos'}
+        <div className="mt-3 px-3 py-2.5 rounded-xl bg-[#F4F1EA] text-xs space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-[#1F3A24]">
+              Zona {selectedItem.zone} · Válvula {selectedItem.valve} · {selectedItem.variety}
+              <span className="font-semibold text-slate-600">
+                {' — '}
+                {openByValve.get(selectedItem.valve.toUpperCase())
+                  ? `${openByValve.get(selectedItem.valve.toUpperCase())} daño(s) abierto(s)`
+                  : 'sin daños abiertos'}
+              </span>
             </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => onOpenReports({ zone: selectedItem.zone, query: selectedItem.valve })}
-            className="font-bold text-[#2E6A35] hover:underline cursor-pointer"
-          >
-            Ver reportes →
-          </button>
+            <button
+              type="button"
+              onClick={() => onOpenReports({ zone: selectedItem.zone, query: selectedItem.valve })}
+              className="font-bold text-[#2E6A35] hover:underline cursor-pointer"
+            >
+              Ver reportes →
+            </button>
+          </div>
+          {bedsForValve(selectedItem.valve).map((b) => {
+            const shared = !/[A-Z]$/.test(b.valve);
+            const total = b.tables.reduce((x, y) => x + y, 0);
+            return (
+              <div key={`${b.valve}-${b.sector || ''}`} className="space-y-1">
+                <p className="text-[11px] text-slate-600">
+                  {b.sector ? `${b.sector} · ` : ''}
+                  {b.tables.length} tabla{b.tables.length === 1 ? '' : 's'} · {total} camas
+                  {shared ? ` · compartidas por las variedades de la válvula ${b.valve} (variedad por definir)` : ''}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {b.tables.map((n, idx) => {
+                    const letter = tableLetter(idx);
+                    const dmg = openByValveTable.get(`${selectedItem.valve.toUpperCase()}|${letter}`) || 0;
+                    return (
+                      <span
+                        key={letter}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold ${
+                          dmg ? 'bg-[#FDF1E8] border-[#F3C9AE] text-[#B4471A]' : 'bg-white border-[#E6E1D6] text-[#1F3A24]'
+                        }`}
+                      >
+                        Tabla {letter} · {n} camas{dmg ? ` · ${dmg} daño${dmg === 1 ? '' : 's'}` : ''}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+          {bedsForValve(selectedItem.valve).length === 0 && (
+            <p className="text-[11px] text-slate-500">Sin camas registradas para esta válvula.</p>
+          )}
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
@@ -210,7 +266,10 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#E07A2E]" /> Con daño ({damaged})
           </span>
-          <span className="text-[11px] text-slate-400 ml-auto">Toca una válvula para ver su estado</span>
+          <span className="text-[11px] text-slate-500">
+            · {totalTables} tablas · {totalBeds} camas
+          </span>
+          <span className="text-[11px] text-slate-400 ml-auto">Toca una válvula para ver sus tablas y camas</span>
         </div>
       )}
     </div>
