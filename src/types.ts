@@ -110,6 +110,8 @@ export interface QrVerification {
   table?: number;
   /** Número de cama (dentro de la tabla, si hay tabla), si el QR era el de una cama. */
   bed?: number;
+  /** Sector de la válvula ("Verticales"). Solo para mostrar; no se guarda en la nube. */
+  sector?: string;
   scannedAt: string;
 }
 

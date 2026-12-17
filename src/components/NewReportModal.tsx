@@ -24,11 +24,13 @@ import { QrScannerModal } from './QrScannerModal';
 import {
   REQUIRE_QR_SCAN,
   findZoneForValve,
+  findValveOptions,
   describeQrSpot,
   describeTableBed,
   parseQr,
   watchBestPosition,
 } from '../services/geo';
+import type { ParsedQr, ValveOption } from '../services/geo';
 import {
   AGRICULTURAL_ZONES,
   DAMAGE_CATEGORIES,
@@ -109,6 +111,11 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
 
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [qrVerification, setQrVerification] = useState<QrVerification | null>(null);
+  // QR de una válvula con varias variedades sin definir: el operario elige cuál es.
+  const [pendingVariety, setPendingVariety] = useState<{
+    parsed: ParsedQr;
+    options: ValveOption[];
+  } | null>(null);
   const [geoFix, setGeoFix] = useState<GeoFix | null>(null);
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>('searching');
   const [gpsError, setGpsError] = useState<string | null>(null);
@@ -141,34 +148,47 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
     return () => stopGpsRef.current?.();
   }, [startGps]);
 
+  const applyQrSpot = (option: ValveOption, parsed: ParsedQr) => {
+    const { table, bed, sector } = parsed;
+    setZone(option.value);
+    setQrVerification({
+      valve: option.valve,
+      ...(table ? { table } : {}),
+      ...(bed ? { bed } : {}),
+      ...(sector ? { sector } : {}),
+      scannedAt: new Date().toISOString(),
+    });
+    // Sector, tabla y cama del QR llenan la referencia, sin pisar lo que el operario escribió.
+    setSpecificLocation((prev) => {
+      const isAuto =
+        !prev.trim() ||
+        /^((Verticales · )?Tabla [A-Z0-9]+( · Cama \d+)?|Cama \d+)$/.test(prev.trim());
+      if (!isAuto) return prev;
+      return describeTableBed({ table, bed, sector });
+    });
+    setPendingVariety(null);
+    setShowQrScanner(false);
+    setErrorMsg(null);
+    startGps();
+  };
+
   const handleQrDetected = (text: string): string | null => {
     const parsed = parseQr(text);
     if (!parsed) {
       return 'Este QR no es de la finca. Busca el QR de la cama o del poste de la válvula.';
     }
-    const { valve, table, bed } = parsed;
-    const zoneValue = findZoneForValve(valve);
-    if (!zoneValue) {
-      return `La válvula ${valve} no está en la lista de la app. Avísale al administrador.`;
+    const options = findValveOptions(parsed.valve);
+    if (options.length === 0) {
+      return `La válvula ${parsed.valve} no está en la lista de la app. Avísale al administrador.`;
     }
-    setZone(zoneValue);
-    setQrVerification({
-      valve,
-      ...(table ? { table } : {}),
-      ...(bed ? { bed } : {}),
-      scannedAt: new Date().toISOString(),
-    });
-    // La tabla y la cama del QR llenan la referencia, sin pisar lo que el operario escribió.
-    setSpecificLocation((prev) => {
-      const isAuto =
-        !prev.trim() ||
-        /^(Tabla \d+( · Cama \d+)?|Cama \d+)$/.test(prev.trim());
-      if (!isAuto) return prev;
-      return describeTableBed({ table, bed });
-    });
+    if (options.length === 1) {
+      applyQrSpot(options[0], parsed);
+      return null;
+    }
+    // La válvula tiene varias variedades y el QR no dice cuál: se pregunta.
+    setPendingVariety({ parsed, options });
     setShowQrScanner(false);
     setErrorMsg(null);
-    startGps();
     return null;
   };
 
@@ -636,6 +656,33 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
               <MapPin className="w-3.5 h-3.5 text-[#46922B]" />
               Paso 2 · Ubicación del Daño *
             </label>
+
+            {pendingVariety && (
+              <div className="p-3 rounded-2xl border-2 border-[#213182]/30 bg-[#EEF1FA] space-y-2">
+                <p className="text-xs font-extrabold text-[#213182] leading-snug">
+                  Escaneaste {describeQrSpot(pendingVariety.parsed)}. ¿Qué variedad es?
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {pendingVariety.options.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => applyQrSpot(opt, pendingVariety.parsed)}
+                      className="px-3 py-2 rounded-xl bg-white border border-[#213182]/30 text-xs font-bold text-[#213182] hover:bg-[#213182] hover:text-white active:scale-95 transition-all cursor-pointer"
+                    >
+                      {opt.valve} · {opt.variety}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setPendingVariety(null)}
+                    className="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:underline cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
 
             {qrVerification ? (
               <div className="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-[#46922B]/40 bg-[#EDF7E8]">
