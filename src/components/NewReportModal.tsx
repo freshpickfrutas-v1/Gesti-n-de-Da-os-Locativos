@@ -25,6 +25,7 @@ import {
   REQUIRE_QR_SCAN,
   findZoneForValve,
   describeQrSpot,
+  describeTableBed,
   parseQr,
   watchBestPosition,
 } from '../services/geo';
@@ -145,7 +146,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
     if (!parsed) {
       return 'Este QR no es de la finca. Busca el QR de la cama o del poste de la válvula.';
     }
-    const { valve, bed } = parsed;
+    const { valve, table, bed } = parsed;
     const zoneValue = findZoneForValve(valve);
     if (!zoneValue) {
       return `La válvula ${valve} no está en la lista de la app. Avísale al administrador.`;
@@ -153,14 +154,17 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
     setZone(zoneValue);
     setQrVerification({
       valve,
+      ...(table ? { table } : {}),
       ...(bed ? { bed } : {}),
       scannedAt: new Date().toISOString(),
     });
-    // La cama del QR llena la referencia, sin pisar lo que el operario escribió.
+    // La tabla y la cama del QR llenan la referencia, sin pisar lo que el operario escribió.
     setSpecificLocation((prev) => {
-      const isAuto = !prev.trim() || /^Cama \d+$/.test(prev.trim());
+      const isAuto =
+        !prev.trim() ||
+        /^(Tabla \d+( · Cama \d+)?|Cama \d+)$/.test(prev.trim());
       if (!isAuto) return prev;
-      return bed ? `Cama ${bed}` : '';
+      return describeTableBed({ table, bed });
     });
     setShowQrScanner(false);
     setErrorMsg(null);

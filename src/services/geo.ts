@@ -17,25 +17,36 @@ const MAX_GPS_WAIT_MS = 25000;
  * Texto que va dentro de cada QR impreso. No incluye el dominio de la app,
  * así los QR siguen sirviendo aunque la app cambie de dirección web.
  */
-export function buildValveQrPayload(valve: string, bed?: number): string {
-  const base = `AFC:VALVULA:${valve.trim().toUpperCase()}`;
-  return bed ? `${base}:CAMA:${bed}` : base;
+export function buildValveQrPayload(
+  valve: string,
+  bed?: number,
+  table?: number
+): string {
+  let payload = `AFC:VALVULA:${valve.trim().toUpperCase()}`;
+  if (table) payload += `:TABLA:${table}`;
+  if (bed) payload += `:CAMA:${bed}`;
+  return payload;
 }
 
 /** Número máximo de cama que acepta la app (y las reglas de Firestore). */
 export const MAX_BED_NUMBER = 999;
+/** Número máximo de tabla dentro de una válvula. */
+export const MAX_TABLE_NUMBER = 99;
 
 export interface ParsedQr {
   valve: string;
-  /** Solo viene en los QR por cama, p. ej. "AFC:VALVULA:22E:CAMA:12". */
+  /** Tabla dentro de la válvula, p. ej. "AFC:VALVULA:22E:TABLA:2:CAMA:5". */
+  table?: number;
+  /** Cama (se cuenta dentro de la tabla cuando el QR trae tabla). */
   bed?: number;
 }
 
 /**
- * Extrae válvula y cama (si la hay) de lo que lea la cámara. Acepta:
- *  - "AFC:VALVULA:22E:CAMA:12" (QR por cama)
+ * Extrae válvula, tabla y cama (si las hay) de lo que lea la cámara. Acepta:
+ *  - "AFC:VALVULA:22E:TABLA:2:CAMA:5" (QR por cama, contada por tabla)
+ *  - "AFC:VALVULA:22E:CAMA:12" (QR por cama, contada en toda la válvula)
  *  - "AFC:VALVULA:22E" (QR de válvula)
- *  - un enlace con "?valvula=22E&cama=12"
+ *  - un enlace con "?valvula=22E&tabla=2&cama=5"
  *  - el código solo, "22E"
  */
 export function parseQr(raw: string): ParsedQr | null {
@@ -50,16 +61,37 @@ export function parseQr(raw: string): ParsedQr | null {
   if (!valve) return null;
   const bedMatch = text.match(/CAMA[^0-9A-Z]{0,3}(\d{1,3})(?!\d)/i);
   const bed = bedMatch ? Number(bedMatch[1]) : undefined;
-  return bed && bed >= 1 && bed <= MAX_BED_NUMBER ? { valve, bed } : { valve };
+  const tableMatch = text.match(/TABLA[^0-9A-Z]{0,3}(\d{1,2})(?!\d)/i);
+  const table = tableMatch ? Number(tableMatch[1]) : undefined;
+  return {
+    valve,
+    ...(table && table >= 1 && table <= MAX_TABLE_NUMBER ? { table } : {}),
+    ...(bed && bed >= 1 && bed <= MAX_BED_NUMBER ? { bed } : {}),
+  };
 }
 
 export function parseValveFromQr(raw: string): string | null {
   return parseQr(raw)?.valve ?? null;
 }
 
-/** Texto legible: "Válvula 22E · Cama 12" o "Válvula 22E". */
-export function describeQrSpot(spot: { valve: string; bed?: number }): string {
-  return spot.bed ? `Válvula ${spot.valve} · Cama ${spot.bed}` : `Válvula ${spot.valve}`;
+/** Lo que va en "Referencia": "Tabla 2 · Cama 5", "Cama 12" o "". */
+export function describeTableBed(spot: { table?: number; bed?: number }): string {
+  return [
+    spot.table ? `Tabla ${spot.table}` : null,
+    spot.bed ? `Cama ${spot.bed}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** Texto legible: "Válvula 22E · Tabla 2 · Cama 5", "Válvula 22E · Cama 12" o "Válvula 22E". */
+export function describeQrSpot(spot: {
+  valve: string;
+  table?: number;
+  bed?: number;
+}): string {
+  const detail = describeTableBed(spot);
+  return detail ? `Válvula ${spot.valve} · ${detail}` : `Válvula ${spot.valve}`;
 }
 
 /** Busca la opción de zona del formulario que corresponde a la válvula. */
