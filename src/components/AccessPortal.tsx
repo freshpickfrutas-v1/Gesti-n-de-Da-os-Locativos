@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
 import {
   AlertCircle,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { COMPANY_LOGO_URL, COMPANY_NAME } from '../data/seedData';
 import { auth, googleProvider } from '../firebase';
+import { describeGoogleLoginError, warmUpGoogleLogin } from '../services/googleLogin';
 import { CarnetLoginForm } from './CarnetLoginForm';
 import { OfflineQueuedReport } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -37,6 +38,10 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    warmUpGoogleLogin(auth);
+  }, []);
+
   const handleGoogleLogin = async () => {
     if (!isOnline) {
       setErrorMsg(
@@ -50,15 +55,8 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
       await signInWithPopup(auth, googleProvider);
       onAuthSuccess();
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'No se pudo iniciar sesión.';
-      setErrorMsg(
-        msg.includes('popup-closed-by-user')
-          ? 'Se cerró la ventana de Google antes de completar el ingreso.'
-          : msg.includes('Tu cuenta de Google aún no está autorizada')
-          ? msg
-          : 'No se pudo iniciar sesión con Google. Verifica que tu correo esté autorizado por Administración.'
-      );
+      console.error('[AFC] Ingreso con Google falló:', err);
+      setErrorMsg(describeGoogleLoginError(err));
     } finally {
       setIsLoadingGoogle(false);
     }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
 import {
   AlertCircle,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { COMPANY_LOGO_URL, COMPANY_NAME } from '../data/seedData';
 import { auth, googleProvider } from '../firebase';
+import { describeGoogleLoginError, warmUpGoogleLogin } from '../services/googleLogin';
 import { CarnetLoginForm } from './CarnetLoginForm';
 
 interface LoginModalProps {
@@ -25,6 +26,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    warmUpGoogleLogin(auth);
+  }, []);
+
   const handleGoogleLogin = async () => {
     setErrorMsg(null);
     setIsLoading(true);
@@ -33,13 +38,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       if (onSuccess) onSuccess();
       onClose();
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo iniciar sesión.';
-      setErrorMsg(
-        message.includes('popup-closed-by-user')
-          ? 'Se cerró la ventana de Google antes de completar el ingreso.'
-          : 'No se pudo completar el inicio de sesión con Google. Intenta nuevamente.'
-      );
+      console.error('[AFC] Ingreso con Google falló:', err);
+      setErrorMsg(describeGoogleLoginError(err));
     } finally {
       setIsLoading(false);
     }
