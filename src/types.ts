@@ -106,7 +106,9 @@ export interface GeoFix {
 export interface QrVerification {
   /** Código de válvula leído del QR, p. ej. "22E". */
   valve: string;
-  /** Número de cama, si el QR escaneado era el de una cama. */
+  /** Número de tabla dentro de la válvula, si el QR la trae. */
+  table?: number;
+  /** Número de cama (dentro de la tabla, si hay tabla), si el QR era el de una cama. */
   bed?: number;
   scannedAt: string;
 }

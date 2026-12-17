@@ -220,8 +220,9 @@ service cloud.firestore {
     function isValidQrVerification(q) {
       return q is map &&
         q.keys().hasAll(['valve', 'scannedAt']) &&
-        q.keys().hasOnly(['valve', 'bed', 'scannedAt']) &&
+        q.keys().hasOnly(['valve', 'table', 'bed', 'scannedAt']) &&
         q.valve is string && q.valve.matches('^[0-9]{1,2}[A-Z]$') &&
+        (!('table' in q) || (q.table is int && q.table >= 1 && q.table <= 99)) &&
         (!('bed' in q) || (q.bed is int && q.bed >= 1 && q.bed <= 999)) &&
         q.scannedAt is string && q.scannedAt.size() > 0 && q.scannedAt.size() <= 40;
     }

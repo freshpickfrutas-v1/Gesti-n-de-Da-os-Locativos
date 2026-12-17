@@ -163,8 +163,11 @@ function sanitizeQrVerification(value: unknown): QrVerification | null {
   if (!/^\d{1,2}[A-Z]$/.test(valve)) return null;
   const bed = Number(v.bed);
   const hasBed = Number.isInteger(bed) && bed >= 1 && bed <= 999;
+  const table = Number(v.table);
+  const hasTable = Number.isInteger(table) && table >= 1 && table <= 99;
   return {
     valve,
+    ...(hasTable ? { table } : {}),
     ...(hasBed ? { bed } : {}),
     scannedAt:
       clampStr(typeof v.scannedAt === 'string' ? v.scannedAt : '', 40) ||
