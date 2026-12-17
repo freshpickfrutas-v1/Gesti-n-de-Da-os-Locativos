@@ -346,10 +346,10 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="p-4 rounded-2xl bg-[#EDF7E8]/60 border border-[#46922B]/25 space-y-4">
+      <div className="p-4 rounded-2xl bg-[#E5EFDB]/60 border border-[#3A8A3A]/25 space-y-4">
         <div className="space-y-0.5">
           <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-            <IdCard className="w-4 h-4 text-[#33701D]" />
+            <IdCard className="w-4 h-4 text-[#2E6A2E]" />
             2. Personal de campo con carnet (cédula + QR)
           </h3>
           <p className="text-[11px] text-slate-600">
@@ -402,14 +402,14 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
           <button
             type="submit"
             disabled={busy}
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Crear y generar carnet
           </button>
         </form>
 
-        <div className="pt-3 border-t border-[#46922B]/20 space-y-2">
+        <div className="pt-3 border-t border-[#3A8A3A]/20 space-y-2">
           <p className="text-[11px] text-slate-700">
             <b>Importar una lista:</b> archivo CSV con columnas de nombre, cédula (o
             identificación), fecha de ingreso y, si la hay, área. Desde Excel: «Guardar como» → «CSV».
@@ -419,7 +419,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
             type="button"
             disabled={busy}
             onClick={() => fileRef.current?.click()}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#46922B]/50 bg-white hover:bg-[#EDF7E8] disabled:opacity-60 text-[#1F4A11] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#3A8A3A]/50 bg-white hover:bg-[#E5EFDB] disabled:opacity-60 text-[#1F4224] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <FileUp className="w-4 h-4" />
             Elegir archivo CSV
@@ -436,7 +436,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                     saltan.
                   </li>
                 )}
-                <li className="font-bold text-[#1F4A11]">{pendingRows.length} carnet(s) por crear.</li>
+                <li className="font-bold text-[#1F4224]">{pendingRows.length} carnet(s) por crear.</li>
               </ul>
               {importResult.errors.length > 0 && (
                 <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 max-h-28 overflow-auto">
@@ -449,7 +449,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                 type="button"
                 disabled={busy || pendingRows.length === 0}
                 onClick={() => void handleRunImport()}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
               >
                 Crear {pendingRows.length} carnet(s)
               </button>
@@ -463,7 +463,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
               </p>
               <div className="h-2 rounded-full bg-white border border-slate-200 overflow-hidden">
                 <div
-                  className="h-full bg-[#46922B] transition-all"
+                  className="h-full bg-[#3A8A3A] transition-all"
                   style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }}
                 />
               </div>
@@ -486,7 +486,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
         )}
 
         {issued.length > 0 && (
-          <div className="p-3 rounded-xl bg-[#213182] text-white flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3 rounded-xl bg-[#2E6A35] text-white flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-bold">
               {printable.length} carnet(s) nuevos sin imprimir. Imprímelos antes de cerrar esta ventana.
               {voidedPending > 0
@@ -497,7 +497,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setShowPrint(true)}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white text-[#213182] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white text-[#2E6A35] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
                 Ver e imprimir carnets
@@ -568,14 +568,14 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                 onChange={() =>
                   setSelected(allSelected ? new Set() : new Set(selectable.map((op) => op.id)))
                 }
-                className="w-4 h-4 accent-[#213182]"
+                className="w-4 h-4 accent-[#2E6A35]"
               />
               Seleccionar los {selectable.length} con carnet activo{search ? ' que se ven' : ''}
             </label>
           )}
           {selected.size > 0 && (
-            <div className="p-3 rounded-xl border border-[#213182]/30 bg-[#EEF1FA] space-y-2 text-xs">
-              <p className="font-bold text-[#213182]">
+            <div className="p-3 rounded-xl border border-[#2E6A35]/30 bg-[#EEF3E7] space-y-2 text-xs">
+              <p className="font-bold text-[#2E6A35]">
                 {selected.size} seleccionado(s): emitir carnet nuevo
               </p>
               <label className="block text-[11px] font-bold text-slate-700">
@@ -595,7 +595,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                   type="button"
                   disabled={busy || bulkArea.trim().length < 2}
                   onClick={() => void handleBulkReissue()}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Emitir {selected.size} carnet(s) nuevos
@@ -618,7 +618,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
               </p>
               <div className="h-2 rounded-full bg-white border border-slate-200 overflow-hidden">
                 <div
-                  className="h-full bg-[#213182] transition-all"
+                  className="h-full bg-[#2E6A35] transition-all"
                   style={{ width: `${(bulkProgress.done / Math.max(bulkProgress.total, 1)) * 100}%` }}
                 />
               </div>
@@ -641,7 +641,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                         checked={selected.has(op.id)}
                         onChange={() => toggleSelected(op.id)}
                         aria-label={`Seleccionar a ${op.name}`}
-                        className="w-4 h-4 mt-0.5 accent-[#213182] shrink-0"
+                        className="w-4 h-4 mt-0.5 accent-[#2E6A35] shrink-0"
                       />
                     )}
                     <div className="min-w-0">
@@ -663,7 +663,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                         disabled={busy}
                         onClick={() => void handleReissue(op)}
                         title="Emitir un carnet nuevo; el actual deja de servir"
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#213182]/30 text-[#213182] hover:bg-[#EEF1FA] disabled:opacity-60 cursor-pointer inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#2E6A35]/30 text-[#2E6A35] hover:bg-[#EEF3E7] disabled:opacity-60 cursor-pointer inline-flex items-center gap-1"
                       >
                         <RefreshCw className="w-3 h-3" />
                         Nuevo carnet
@@ -673,7 +673,7 @@ export const StaffCarnetsPanel: React.FC<StaffCarnetsPanelProps> = ({
                       type="button"
                       onClick={() => void handleToggle(op)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                        op.active ? 'bg-[#EDF7E8] text-[#33701D]' : 'bg-slate-200 text-slate-600'
+                        op.active ? 'bg-[#E5EFDB] text-[#2E6A2E]' : 'bg-slate-200 text-slate-600'
                       }`}
                     >
                       {op.active ? 'Activo' : 'Inactivo'}

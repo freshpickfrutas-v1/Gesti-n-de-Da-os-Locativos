@@ -380,8 +380,8 @@ service cloud.firestore {
     // --- COLLECTION: /users/{userId} ---
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isNivel1());
-      // Pillar 8: Zero get()/exists() inside allow list
-      allow list: if isBootstrapAdmin() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
+      // Cualquier Administrador activo ve las cuentas (Equipo y roles).
+      allow list: if isBootstrapAdmin() || isAdmin() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
 
       allow create: if isEmailVerifiedUser() &&
         isValidId(userId) &&
@@ -440,8 +440,8 @@ service cloud.firestore {
         isNivel1() ||
         (isEmailVerifiedUser() && existing().email == request.auth.token.email)
       );
-      // Pillar 8: Zero get()/exists() inside allow list
-      allow list: if isBootstrapAdmin() || (isEmailVerifiedUser() && resource.data.email == request.auth.token.email);
+      // Cualquier Administrador activo ve las autorizaciones pendientes.
+      allow list: if isBootstrapAdmin() || isAdmin() || (isEmailVerifiedUser() && resource.data.email == request.auth.token.email);
 
       allow create: if isEmailVerifiedUser() &&
         isValidId(inviteId) &&
@@ -465,8 +465,8 @@ service cloud.firestore {
     // --- COLLECTION: /operario_roster/{rosterId} ---
     match /operario_roster/{rosterId} {
       allow get: if isValidId(rosterId) && isNivel1();
-      // Pillar 8: Zero get()/exists() inside allow list
-      allow list: if isBootstrapAdmin() || (isEmailVerifiedUser() && resource.data.createdByUid == request.auth.uid);
+      // Cualquier Administrador activo ve los carnets del personal de campo.
+      allow list: if isBootstrapAdmin() || isAdmin() || (isEmailVerifiedUser() && resource.data.createdByUid == request.auth.uid);
 
       allow create: if isVerifiedUser() &&
         isValidId(rosterId) &&
@@ -524,8 +524,8 @@ service cloud.firestore {
         )
       );
 
-      // Pillar 8: Explicit resource.data filter, zero get()/exists() calls
-      allow list: if isBootstrapAdmin() || (
+      // Administración, Gerencia y Supervisión ven todos los reportes.
+      allow list: if isBootstrapAdmin() || isNivel2OrAbove() || (
         isVerifiedUser() && (
           resource.data.reportedByUid == request.auth.uid ||
           ('assignedToUid' in resource.data && resource.data.assignedToUid == request.auth.uid) ||
@@ -625,8 +625,7 @@ service cloud.firestore {
           )
         );
 
-        // Pillar 8: Zero get()/exists() inside allow list
-        allow list: if isBootstrapAdmin() || (
+        allow list: if isBootstrapAdmin() || isNivel2OrAbove() || (
           isVerifiedUser() && (
             resource.data.userUid == request.auth.uid ||
             resource.data.reportOwnerUid == request.auth.uid ||

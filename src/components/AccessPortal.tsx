@@ -1,19 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Cloud,
-  HardHat,
-  KeyRound,
-  Lock,
-  PlusCircle,
-  ShieldCheck,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
-import { COMPANY_LOGO_URL, COMPANY_NAME } from '../data/seedData';
+import { AlertCircle, HardHat, Lock, Users, Wifi, WifiOff } from 'lucide-react';
+import { COMPANY_NAME } from '../data/seedData';
+import { BrandMark } from './ui/BrandMark';
 import { auth, googleProvider } from '../firebase';
 import { describeGoogleLoginError, warmUpGoogleLogin } from '../services/googleLogin';
 import { CarnetLoginForm } from './CarnetLoginForm';
@@ -63,225 +52,123 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB] flex flex-col justify-between">
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <img
-              src={COMPANY_LOGO_URL}
-              alt={COMPANY_NAME}
-              className="h-10 w-12 object-contain rounded-lg border border-slate-200 bg-white p-0.5 shrink-0"
-            />
-            <div className="min-w-0">
-              <span className="block text-xs sm:text-sm font-extrabold text-[#213182] font-['Outfit'] truncate">
-                {COMPANY_NAME}
-              </span>
-              <span className="block text-[11px] text-slate-500 font-medium truncate">
-                Mantenimiento y Gestión de Daños Locativos
-              </span>
-            </div>
+    <div className="min-h-screen bg-[#ECE8DE] flex items-stretch md:items-center justify-center md:p-6 font-['Plus_Jakarta_Sans',sans-serif] text-[#1F3A24]">
+      <div className="w-full max-w-5xl md:rounded-3xl overflow-hidden bg-[#F4F1EA] md:shadow-xl md:border md:border-[#E6E1D6] grid grid-cols-1 md:grid-cols-[1fr_1.05fr]">
+        {/* Foto de la finca */}
+        <div className="relative h-44 sm:h-56 md:h-auto md:min-h-[640px]">
+          <img
+            src="/assets/finca-hero.jpg"
+            alt="Cultivo de la finca al amanecer"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/5 to-transparent" />
+          <div className="absolute top-4 left-4 md:top-7 md:left-7">
+            <BrandMark light />
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+        {/* Ingreso */}
+        <div className="p-4 sm:p-7 md:p-8 flex flex-col gap-4">
+          <div className="flex items-center justify-end gap-2">
             <PWAInstallButton compact />
-            <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                isOnline
-                  ? 'bg-[#EDF7E8] border-[#46922B]/30 text-[#33701D]'
-                  : 'bg-amber-50 border-amber-300 text-amber-800'
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold ${
+                isOnline ? 'bg-[#E5EFDB] text-[#2E6A2E]' : 'bg-[#FDF1E8] text-[#B4471A]'
               }`}
             >
-              {isOnline ? (
-                <>
-                  <Wifi className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">En línea</span>
-                </>
-              ) : (
-                <>
-                  <WifiOff className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Sin señal</span>
-                </>
-              )}
-            </div>
+              {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+              {isOnline ? 'En línea' : 'Sin señal'}
+            </span>
           </div>
-        </div>
-      </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex flex-col justify-center">
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          {/* Brand Top Strip */}
-          <div className="bg-[#213182] text-white px-6 py-7 sm:px-8 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-md">
-                <img
-                  src={COMPANY_LOGO_URL}
-                  alt={COMPANY_NAME}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-[#9BE07E] uppercase tracking-wider">
-                  Portal Oficial de Acceso
+          {requiresReauth && isOnline && (
+            <div className="p-3.5 rounded-2xl bg-[#FDF1E8] border border-[#F3C9AE] text-[#7A2E0E] flex items-start gap-3">
+              <Lock className="w-5 h-5 shrink-0 mt-0.5" />
+              <p className="text-xs">
+                <strong className="block text-sm">Vuelve a ingresar para subir la cola offline</strong>
+                Tienes {offlineQueue.length} reporte(s) guardado(s) sin señal. Ingresa con tu cuenta o con tu
+                carnet para revisarlos y subirlos en orden.
+              </p>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800 flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {/* Niveles 1 y 2 */}
+          <section className="bg-white rounded-2xl border border-[#E6E1D6] p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex px-3 py-1 rounded-full bg-[#DCE8CF] text-[#1F3A24] text-xs font-bold">
+                  Niveles 1-2
                 </span>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold font-['Outfit'] tracking-tight text-white">
-                  ANDEAN FRUIT COMPANY SAS - MANTENIMIENTO
-                </h1>
-                <p className="text-xs sm:text-sm text-indigo-100 max-w-2xl">
-                  Control centralizado de reportes en campo, asignación de cuadrillas, costos de reparación y auditoría técnica por zonas y válvulas.
+                <h2 className="mt-2 text-xl sm:text-2xl font-extrabold leading-tight tracking-tight">
+                  Administración, Gerencia y Supervisión
+                </h2>
+              </div>
+              <Users className="w-10 h-10 shrink-0 text-[#1F3A24]" strokeWidth={1.4} />
+            </div>
+            <button
+              type="button"
+              disabled={isLoadingGoogle}
+              onClick={handleGoogleLogin}
+              className="mt-4 w-full min-h-[50px] px-5 rounded-xl bg-white border border-[#D6D1C6] hover:bg-[#FAF8F3] disabled:opacity-60 flex items-center justify-center gap-3 text-sm font-bold text-[#1F2937] transition-colors cursor-pointer"
+            >
+              <svg viewBox="0 0 48 48" className="w-5 h-5 shrink-0" aria-hidden>
+                <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z" />
+                <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z" />
+                <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
+                <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
+              </svg>
+              <span className="w-px h-6 bg-[#D6D1C6]" aria-hidden />
+              <span>{isLoadingGoogle ? 'Conectando con Google...' : 'Ingresar con Google'}</span>
+            </button>
+            <p className="mt-2.5 text-[11px] text-slate-500">
+              Solo cuentas autorizadas por Administración.
+            </p>
+          </section>
+
+          {/* Nivel 3 */}
+          <section className="bg-white rounded-2xl border border-[#E6E1D6] p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex px-3 py-1 rounded-full bg-[#DCE8CF] text-[#1F3A24] text-xs font-bold">
+                  Nivel 3
+                </span>
+                <h2 className="mt-2 text-xl sm:text-2xl font-extrabold leading-tight tracking-tight">
+                  Operarios de campo
+                </h2>
+                <p className="text-xs text-slate-600 mt-1">
+                  Escanea tu carnet y escribe tu cédula. El carnet es personal e intransferible.
                 </p>
               </div>
+              <HardHat className="w-10 h-10 shrink-0 text-[#1F3A24]" strokeWidth={1.4} />
             </div>
-          </div>
-
-          <div className="p-5 sm:p-8 space-y-6">
-            {requiresReauth && isOnline && (
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-3">
-                <Lock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <p className="font-extrabold text-sm">
-                    Re-autenticación obligatoria al volver a estar en línea
-                  </p>
-                  <p>
-                    Tienes {offlineQueue.length} reporte(s) capturado(s) sin conexión. Por seguridad de la finca y trazabilidad, inicia sesión nuevamente con tu cuenta autorizada o con tu carnet y cédula para verificar duplicados y subirlos en orden.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {errorMsg && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800 flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            {/* Two structured access columns */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {/* Option 1: Admin / Gerencia / Supervisión with Google */}
-              <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 sm:p-6 flex flex-col justify-between space-y-5">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-[#EEF1FA] text-[#213182] flex items-center justify-center shrink-0 border border-[#213182]/15">
-                      <ShieldCheck className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <span className="text-[11px] font-bold text-[#213182] uppercase tracking-wide">
-                        Nivel 1 y Nivel 2
-                      </span>
-                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900 font-['Outfit']">
-                        Administración, Gerencia y Supervisión
-                      </h2>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Ingreso seguro mediante cuenta de Google previamente autorizada por Administración. Permite asignar operarios, aprobar reparaciones, auditar evidencias y revisar métricas de costos.
-                  </p>
-
-                  <ul className="space-y-1.5 text-xs text-slate-700">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#46922B] shrink-0" />
-                      <span>Acceso completo a reportes por Zona A–E y costos</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#46922B] shrink-0" />
-                      <span>Autorización de cuentas nuevas desde el panel Admin</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={isLoadingGoogle}
-                  onClick={handleGoogleLogin}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-sm font-bold shadow-sm flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
-                >
-                  <KeyRound className="w-4 h-4" />
-                  <span>
-                    {isLoadingGoogle
-                      ? 'Conectando con Google...'
-                      : 'Ingresar con Google Autorizado'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Option 2: Operarios de Campo (Carnet QR + cédula) */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-[#EDF7E8] text-[#33701D] flex items-center justify-center shrink-0 border border-[#46922B]/25">
-                      <HardHat className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <span className="text-[11px] font-bold text-[#33701D] uppercase tracking-wide">
-                        Nivel 3 · Personal de Campo
-                      </span>
-                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900 font-['Outfit']">
-                        Operarios (Carnet y cédula)
-                      </h2>
-                    </div>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Escanea tu carnet personal y escribe tu número de cédula. El carnet es personal e intransferible.
-                  </p>
-                </div>
-
-                <CarnetLoginForm
-                  isOnline={isOnline}
-                  onSuccess={onAuthSuccess}
-                  onError={setErrorMsg}
-                />
-              </div>
+            <div className="mt-4">
+              <CarnetLoginForm isOnline={isOnline} onSuccess={onAuthSuccess} onError={setErrorMsg} />
             </div>
+          </section>
 
-            {/* Option 3: Structured Offline Queue Banner */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 shrink-0">
-                  {isOnline ? (
-                    <Cloud className="w-5 h-5 text-[#213182]" />
-                  ) : (
-                    <WifiOff className="w-5 h-5 text-amber-600" />
-                  )}
-                </div>
-                <div className="space-y-1 text-xs">
-                  <h3 className="font-extrabold text-slate-900 text-sm">
-                    Cola Offline de Campo{' '}
-                    {offlineQueue.length > 0 && (
-                      <span className="ml-1 text-[#213182] tabular-nums">
-                        ({offlineQueue.length} pendiente(s))
-                      </span>
-                    )}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {isOnline
-                      ? 'Con señal activa todos los reportes deben enviarse directamente iniciando sesión arriba. Si te encuentras en una zona sin cobertura, usa el registro offline para encolar el daño localmente y sincronizarlo al reconectar.'
-                      : 'Sin conexión detectada: puedes capturar daños en orden cronológico en la cola local del teléfono. Al recuperar internet, la app pedirá iniciar sesión antes de subirlos.'}
-                  </p>
-                </div>
-              </div>
+          <button
+            type="button"
+            onClick={onOpenOfflineReportModal}
+            className="self-center inline-flex items-center gap-2.5 px-3 py-2 text-sm text-[#2E6A35] cursor-pointer"
+          >
+            <WifiOff className="w-5 h-5" />
+            <span className="w-px h-5 bg-[#2E6A35]/40" aria-hidden />
+            <span className="font-semibold underline underline-offset-2">
+              Reportar sin señal (cola offline)
+              {offlineQueue.length > 0 ? ` · ${offlineQueue.length} pendiente(s)` : ''}
+            </span>
+          </button>
 
-              <button
-                type="button"
-                onClick={onOpenOfflineReportModal}
-                className={`min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors ${
-                  isOnline
-                    ? 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-300'
-                    : 'bg-amber-700 hover:bg-amber-800 text-white shadow-sm'
-                }`}
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>Capturar en Cola Offline</span>
-              </button>
-            </div>
-          </div>
+          <p className="mt-auto text-center text-[10px] text-slate-400">{COMPANY_NAME} · Asistente Finca</p>
         </div>
-      </main>
-
-      <footer className="py-4 px-4 text-center text-[11px] text-slate-500">
-        {COMPANY_NAME} · Plataforma de Mantenimiento Agrícola y Verificación
-      </footer>
+      </div>
     </div>
   );
 };

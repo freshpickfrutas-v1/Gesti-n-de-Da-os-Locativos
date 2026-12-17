@@ -64,7 +64,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               className="h-10 w-12 object-contain rounded-lg border border-slate-200 bg-white p-0.5 shrink-0"
             />
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-extrabold text-[#213182] font-['Outfit']">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#2E6A35]">
                 Acceso a la Nube
               </h2>
               <p className="text-[11px] text-slate-500 truncate">
@@ -91,7 +91,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               }}
               className={`min-h-[40px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 mode === 'google'
-                  ? 'bg-white text-[#213182] shadow-xs'
+                  ? 'bg-white text-[#2E6A35] shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -106,7 +106,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               }}
               className={`min-h-[40px] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 mode === 'pin'
-                  ? 'bg-white text-[#33701D] shadow-xs'
+                  ? 'bg-white text-[#2E6A2E] shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -124,9 +124,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           {mode === 'google' ? (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-[#EEF1FA] border border-[#213182]/20 space-y-1.5 text-xs text-[#192563]">
+              <div className="p-3.5 rounded-xl bg-[#EEF3E7] border border-[#2E6A35]/20 space-y-1.5 text-xs text-[#23542A]">
                 <div className="font-bold flex items-center gap-1.5">
-                  <Cloud className="w-4 h-4 text-[#213182]" />
+                  <Cloud className="w-4 h-4 text-[#2E6A35]" />
                   <span>Sincronización en tiempo real</span>
                 </div>
                 <p className="text-slate-700 leading-relaxed">
@@ -141,7 +141,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="button"
                 disabled={isLoading}
                 onClick={handleGoogleLogin}
-                className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-sm font-bold shadow-md flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] disabled:opacity-60 text-white text-sm font-bold shadow-md flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
               >
                 <KeyRound className="w-4 h-4" />
                 <span>

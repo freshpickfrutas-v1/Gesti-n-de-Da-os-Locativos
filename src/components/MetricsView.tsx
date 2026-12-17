@@ -48,8 +48,8 @@ interface MetricsViewProps {
 }
 
 const CHART_COLORS = [
-  '#213182',
-  '#46922B',
+  '#2E6A35',
+  '#3A8A3A',
   '#0284C7',
   '#D97706',
   '#E11D48',
@@ -282,7 +282,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Formal Corporate Print Header (Visible when printing / saving PDF) */}
-      <div className="hidden print-only border-b-2 border-[#213182] pb-4 mb-4">
+      <div className="hidden print-only border-b-2 border-[#2E6A35] pb-4 mb-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img
@@ -291,7 +291,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
               className="h-14 w-16 object-contain"
             />
             <div>
-              <h1 className="text-xl font-black text-[#213182] font-['Outfit']">
+              <h1 className="text-xl font-black text-[#2E6A35]">
                 {COMPANY_NAME} — MANTENIMIENTO
               </h1>
               <p className="text-xs font-bold text-slate-700">
@@ -314,10 +314,10 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
       <div className="no-print bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-[#46922B] uppercase tracking-wide">
+            <span className="text-xs font-bold text-[#3A8A3A] uppercase tracking-wide">
               Control Gerencial y Calidad
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5 font-['Outfit']">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
               Métricas de Mantenimiento y Costos Locativos
             </h1>
             <p className="text-xs text-slate-600 mt-0.5">
@@ -329,7 +329,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
             <button
               type="button"
               onClick={handleExportExcelCsv}
-              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
             >
               <Download className="w-4 h-4" />
               Exportar Excel (.csv)
@@ -338,7 +338,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
             >
               <Printer className="w-4 h-4" />
               Imprimir / PDF Formal
@@ -359,7 +359,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
               id="select-moneda-principal"
               value={currency}
               onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-[#213182] focus:outline-hidden focus:ring-2 focus:ring-[#213182]"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-[#2E6A35] focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]"
             >
               {CURRENCY_LIST.map((code) => (
                 <option key={code} value={code}>
@@ -396,7 +396,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
             <button
               type="button"
               onClick={handleOpenRateEditor}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-[#213182] cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-[#2E6A35] cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               Ajustar tasa manual
@@ -418,10 +418,10 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
         {showRateEditor && (
           <form
             onSubmit={handleSaveManual}
-            className="p-4 rounded-xl bg-[#EEF1FA]/60 border border-[#213182]/20 space-y-3"
+            className="p-4 rounded-xl bg-[#EEF3E7]/60 border border-[#2E6A35]/20 space-y-3"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-[#213182]">
+              <span className="text-xs font-extrabold text-[#2E6A35]">
                 Ajuste Manual de Tasa de Cambio (equivalente a 1 USD)
               </span>
               <span className="text-[11px] text-slate-500">
@@ -461,7 +461,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-lg bg-[#213182] hover:bg-[#192563] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold cursor-pointer"
               >
                 Aplicar Tasas Manuales
               </button>
@@ -475,14 +475,14 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs print-break-inside-avoid">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-bold">Tasa de Resolución</span>
-            <TrendingUp className="w-4 h-4 text-[#46922B]" />
+            <TrendingUp className="w-4 h-4 text-[#3A8A3A]" />
           </div>
-          <div className="text-3xl font-black text-slate-900 font-['Outfit'] tabular-nums">
+          <div className="text-3xl font-black text-slate-900 tabular-nums">
             {resolutionRate}%
           </div>
           <div className="mt-2 w-full bg-slate-100 h-2 rounded-full overflow-hidden">
             <div
-              className="bg-[#46922B] h-full rounded-full transition-all"
+              className="bg-[#3A8A3A] h-full rounded-full transition-all"
               style={{ width: `${resolutionRate}%` }}
             />
           </div>
@@ -496,9 +496,9 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
             <span className="text-xs font-bold">
               Gasto Ejecutado ({currency})
             </span>
-            <DollarSign className="w-4 h-4 text-[#213182]" />
+            <DollarSign className="w-4 h-4 text-[#2E6A35]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#213182] font-['Outfit'] tabular-nums truncate">
+          <div className="text-2xl sm:text-3xl font-black text-[#2E6A35] tabular-nums truncate">
             {formatMoney(totalActualCost, currency, false)}{' '}
             <span className="text-xs font-bold text-slate-500">{currency}</span>
           </div>
@@ -519,7 +519,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
             </span>
             <Clock className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-3xl font-black text-amber-950 font-['Outfit'] tabular-nums">
+          <div className="text-3xl font-black text-amber-950 tabular-nums">
             {pendingVerificationCount}
           </div>
           <p className="text-xs text-amber-800 mt-2 font-medium">
@@ -533,8 +533,8 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
             <AlertTriangle className="w-4 h-4 text-rose-600" />
           </div>
           <div
-            className={`text-3xl font-black font-['Outfit'] tabular-nums ${
-              openHighPriorityCount > 0 ? 'text-rose-700' : 'text-[#46922B]'
+            className={`text-3xl font-black tabular-nums ${
+              openHighPriorityCount > 0 ? 'text-rose-700' : 'text-[#3A8A3A]'
             }`}
           >
             {openHighPriorityCount}
@@ -564,11 +564,11 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
               <BarChart data={zoneChartData} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis dataKey="zone" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis yAxisId="left" allowDecimals={false} tick={{ fontSize: 11, fill: '#213182' }} />
+                <YAxis yAxisId="left" allowDecimals={false} tick={{ fontSize: 11, fill: '#2E6A35' }} />
                 <YAxis
                   yAxisId="right"
                   orientation="right"
-                  tick={{ fontSize: 10, fill: '#46922B' }}
+                  tick={{ fontSize: 10, fill: '#3A8A3A' }}
                   tickFormatter={(v) =>
                     Number(v) >= 1000000
                       ? `${(Number(v) / 1000000).toFixed(1)}M`
@@ -589,7 +589,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                   yAxisId="left"
                   dataKey="reportes"
                   name="Reportes"
-                  fill="#213182"
+                  fill="#2E6A35"
                   radius={[6, 6, 0, 0]}
                   isAnimationActive={false}
                 />
@@ -597,7 +597,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                   yAxisId="right"
                   dataKey="costo"
                   name="Costo"
-                  fill="#46922B"
+                  fill="#3A8A3A"
                   radius={[6, 6, 0, 0]}
                   isAnimationActive={false}
                 />
@@ -667,8 +667,8 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
               >
                 <defs>
                   <linearGradient id="afcCostGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#213182" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#213182" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#2E6A35" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#2E6A35" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -694,7 +694,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                   type="monotone"
                   dataKey="costo"
                   name="Gasto"
-                  stroke="#213182"
+                  stroke="#2E6A35"
                   strokeWidth={2.5}
                   fill="url(#afcCostGrad)"
                   isAnimationActive={false}
@@ -740,7 +740,7 @@ export const MetricsView: React.FC<MetricsViewProps> = ({
                 );
                 return (
                   <tr key={r.id} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-4 font-mono font-bold text-[#213182] whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono font-bold text-[#2E6A35] whitespace-nowrap">
                       {r.code}
                     </td>
                     <td className="py-2.5 px-4 text-slate-700">

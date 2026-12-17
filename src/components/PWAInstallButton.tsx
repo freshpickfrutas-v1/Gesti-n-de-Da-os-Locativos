@@ -21,7 +21,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
       <button
         type="button"
         onClick={() => void install()}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#46922B] hover:bg-[#33701D] text-white font-bold shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] text-white font-bold shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
           compact ? 'min-h-[38px] px-2.5 py-1.5 text-xs' : 'min-h-[42px] px-3.5 py-2 text-xs sm:text-sm'
         }`}
         title="Instalar aplicación en tu celular o computador"
@@ -38,7 +38,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#213182]/25 bg-[#EEF1FA] hover:bg-[#E0E6F8] text-[#213182] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#2E6A35]/25 bg-[#EEF3E7] hover:bg-[#E0E6F8] text-[#2E6A35] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             compact ? 'min-h-[38px] px-2.5 py-1.5 text-xs' : 'min-h-[42px] px-3.5 py-2 text-xs'
           }`}
         >
@@ -56,7 +56,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-extrabold text-slate-900 font-['Outfit']">
+                <h3 className="text-base font-extrabold text-slate-900">
                   Instalar en iPhone / iPad
                 </h3>
                 <button
@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               </div>
               <ol className="space-y-2.5 text-xs text-slate-700 leading-relaxed">
                 <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#213182] text-white font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-[#2E6A35] text-white font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <span>
@@ -81,7 +81,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#46922B] text-white font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="w-5 h-5 rounded-full bg-[#3A8A3A] text-white font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <span>
@@ -93,7 +93,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="w-full min-h-[42px] rounded-xl bg-[#213182] hover:bg-[#192563] text-white text-xs font-bold cursor-pointer"
+                className="w-full min-h-[42px] rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold cursor-pointer"
               >
                 Entendido
               </button>
