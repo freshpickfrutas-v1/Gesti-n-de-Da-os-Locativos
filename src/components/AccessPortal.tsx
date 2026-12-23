@@ -57,9 +57,9 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
         {/* Foto de la finca */}
         <div className="relative h-44 sm:h-56 md:h-auto md:min-h-[640px]">
           <img
-            src="/assets/finca-hero.jpg"
-            alt="Cultivo de la finca al amanecer"
-            className="absolute inset-0 w-full h-full object-cover"
+            src="/assets/finca-ingreso.jpg"
+            alt="Racimo de arándanos de la finca"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_42%]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/5 to-transparent" />
           <div className="absolute top-4 left-4 md:top-7 md:left-7">
