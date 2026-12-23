@@ -64,7 +64,7 @@ export const SupervisionPanel: React.FC<SupervisionPanelProps> = ({
       label: 'En reparación',
       value: count('en_proceso'),
       status: 'en_proceso',
-      icon: <Wrench className="w-7 h-7 text-[#1F3A24]" strokeWidth={1.8} />,
+      icon: <Wrench className="w-7 h-7 text-[#192563]" strokeWidth={1.8} />,
     },
     {
       label: 'Por verificar',
@@ -76,7 +76,7 @@ export const SupervisionPanel: React.FC<SupervisionPanelProps> = ({
       label: 'Aprobados',
       value: count('verificado'),
       status: 'verificado',
-      icon: <CheckCircle2 className="w-7 h-7 text-[#3A8A3A]" strokeWidth={1.8} />,
+      icon: <CheckCircle2 className="w-7 h-7 text-[#46922B]" strokeWidth={1.8} />,
     },
   ];
 
@@ -87,7 +87,7 @@ export const SupervisionPanel: React.FC<SupervisionPanelProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       <div>
-        <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#1F3A24]">
+        <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#192563]">
           Panel de supervisión
         </h1>
         <p className="text-sm text-slate-600 mt-0.5">
@@ -95,14 +95,14 @@ export const SupervisionPanel: React.FC<SupervisionPanelProps> = ({
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E6E1D6] p-4 sm:p-5 flex items-center gap-4 sm:gap-5">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#E5EFDB] flex items-center justify-center shrink-0">
-          <Wrench className="w-7 h-7 sm:w-8 sm:h-8 text-[#1F3A24]" strokeWidth={1.7} />
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 flex items-center gap-4 sm:gap-5">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#EDF7E8] flex items-center justify-center shrink-0">
+          <Wrench className="w-7 h-7 sm:w-8 sm:h-8 text-[#192563]" strokeWidth={1.7} />
         </div>
-        <div className="w-px self-stretch bg-[#E6E1D6]" aria-hidden />
+        <div className="w-px self-stretch bg-[#E2E8F0]" aria-hidden />
         <div className="min-w-0">
-          <p className="text-sm sm:text-base font-bold text-[#1F3A24]">Costo de reparaciones del mes</p>
-          <p className="text-3xl sm:text-[40px] leading-tight font-extrabold tracking-tight text-[#1F3A24] tabular-nums">
+          <p className="text-sm sm:text-base font-bold text-[#192563]">Costo de reparaciones del mes</p>
+          <p className="text-3xl sm:text-[40px] leading-tight font-extrabold tracking-tight text-[#192563] tabular-nums">
             {formatPlainMoney(monthCost, currency)}{' '}
             <span className="text-xl sm:text-3xl">{CURRENCY_META[currency]?.code || currency}</span>
           </p>
@@ -118,12 +118,12 @@ export const SupervisionPanel: React.FC<SupervisionPanelProps> = ({
             key={k.label}
             type="button"
             onClick={() => onOpenReports({ status: k.status })}
-            className="bg-white rounded-2xl border border-[#E6E1D6] px-4 py-3.5 flex items-center gap-3 text-left hover:border-[#C9DBB8] hover:shadow-xs transition-all cursor-pointer"
+            className="bg-white rounded-2xl border border-[#E2E8F0] px-4 py-3.5 flex items-center gap-3 text-left hover:border-[#C7D0EE] hover:shadow-xs transition-all cursor-pointer"
           >
             {k.icon}
             <span className="min-w-0">
-              <span className="block text-xs sm:text-sm font-bold text-[#1F3A24] truncate">{k.label}</span>
-              <span className="block text-2xl sm:text-[28px] leading-tight font-extrabold tabular-nums text-[#1F3A24]">
+              <span className="block text-xs sm:text-sm font-bold text-[#192563] truncate">{k.label}</span>
+              <span className="block text-2xl sm:text-[28px] leading-tight font-extrabold tabular-nums text-[#192563]">
                 {k.value}
               </span>
             </span>
@@ -136,13 +136,13 @@ export const SupervisionPanel: React.FC<SupervisionPanelProps> = ({
           <ZoneMap reports={reports} onOpenReports={(p) => onOpenReports(p)} />
         </div>
 
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E6E1D6] overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#EFEBE2]">
-            <h2 className="text-base font-extrabold text-[#1F3A24]">Reportes recientes</h2>
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#EEF1F6]">
+            <h2 className="text-base font-extrabold text-[#192563]">Reportes recientes</h2>
             <button
               type="button"
               onClick={() => onOpenReports()}
-              className="text-xs font-bold text-[#2E6A35] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+              className="text-xs font-bold text-[#213182] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
             >
               Ver todos <ChevronRight className="w-4 h-4" />
             </button>
@@ -155,19 +155,19 @@ export const SupervisionPanel: React.FC<SupervisionPanelProps> = ({
                 const meta = STATUS_META[r.status];
                 const { zoneKey, valve } = parseZoneLabel(r.zone);
                 return (
-                  <li key={r.id} className="border-b border-[#EFEBE2] last:border-b-0">
+                  <li key={r.id} className="border-b border-[#EEF1F6] last:border-b-0">
                     <button
                       type="button"
                       onClick={() => onViewDetail(r)}
-                      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#FAF8F3] cursor-pointer"
+                      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#F8FAFC] cursor-pointer"
                     >
                       <span className="w-[84px] shrink-0">
-                        <span className="block text-xs font-extrabold text-[#1F3A24]">{r.code}</span>
+                        <span className="block text-xs font-extrabold text-[#192563]">{r.code}</span>
                         <span className="block text-[10px] text-slate-500">{formatShortDate(r.reportedAt)}</span>
                       </span>
-                      <span className="w-px self-stretch bg-[#EFEBE2]" aria-hidden />
+                      <span className="w-px self-stretch bg-[#EEF1F6]" aria-hidden />
                       <span className="flex-1 min-w-0">
-                        <span className="block text-xs font-bold text-[#1F3A24] truncate">{r.title}</span>
+                        <span className="block text-xs font-bold text-[#192563] truncate">{r.title}</span>
                         <span className="block text-[10px] text-slate-500 truncate">
                           Zona {zoneKey}
                           {valve ? ` · Válvula ${valve}` : ''}

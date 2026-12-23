@@ -30,9 +30,9 @@ export const FieldReportPage: React.FC<FieldReportPageProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       <div className="flex items-start gap-3">
-        <Camera className="w-8 h-8 text-[#1F3A24] mt-1 shrink-0" strokeWidth={1.7} />
+        <Camera className="w-8 h-8 text-[#192563] mt-1 shrink-0" strokeWidth={1.7} />
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#1F3A24]">Reporte en campo</h1>
+          <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#192563]">Reporte en campo</h1>
           <p className="text-sm text-slate-600 mt-0.5">Registrar un daño en la finca y adjuntar evidencia.</p>
         </div>
       </div>
@@ -67,8 +67,8 @@ export const FieldReportPage: React.FC<FieldReportPageProps> = ({
           )}
 
           {pending > 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E6E1D6] p-4 space-y-3">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#1F3A24]">
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 space-y-3">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#192563]">
                 <Layers className="w-5 h-5" /> Cola offline: {pending} reporte{pending === 1 ? '' : 's'} pendiente
                 {pending === 1 ? '' : 's'}
               </h2>
@@ -78,10 +78,10 @@ export const FieldReportPage: React.FC<FieldReportPageProps> = ({
                   return (
                     <li
                       key={item.queueId}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[#EFEBE2]"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[#EEF1F6]"
                     >
                       <span className="flex-1 min-w-0">
-                        <span className="block text-xs font-bold text-[#1F3A24] truncate">
+                        <span className="block text-xs font-bold text-[#192563] truncate">
                           Zona {zoneKey}
                           {valve ? ` · Válvula ${valve}` : ''}
                         </span>
@@ -98,7 +98,7 @@ export const FieldReportPage: React.FC<FieldReportPageProps> = ({
                 type="button"
                 onClick={onOpenSync}
                 disabled={!isOnline}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#213182] hover:bg-[#192563] text-white text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" /> Sincronizar
               </button>
@@ -110,15 +110,15 @@ export const FieldReportPage: React.FC<FieldReportPageProps> = ({
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-[#E6E1D6] p-4 space-y-3">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#1F3A24]">
-                <CheckCircle2 className="w-5 h-5 text-[#3A8A3A]" /> Cola offline vacía
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 space-y-3">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#192563]">
+                <CheckCircle2 className="w-5 h-5 text-[#46922B]" /> Cola offline vacía
               </h2>
               <p className="text-xs text-slate-600">
                 Si no hay señal, el reporte se guarda en el celular y se sube después.
               </p>
-              <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-[#F4F1EA] text-xs text-[#1F3A24]">
-                <QrCode className="w-5 h-5 shrink-0 text-[#2E6A35]" />
+              <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-[#F5F7FB] text-xs text-[#192563]">
+                <QrCode className="w-5 h-5 shrink-0 text-[#213182]" />
                 <span>
                   <strong>Consejo:</strong> escanea el QR de la cama o de la válvula. La ubicación se llena sola y queda
                   registrado que estuviste en el punto.

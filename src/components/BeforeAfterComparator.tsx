@@ -62,7 +62,7 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
               onClick={() => setMode('side-by-side')}
               className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                 mode === 'side-by-side'
-                  ? 'bg-[#2E6A35] text-white shadow-2xs'
+                  ? 'bg-[#213182] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -74,7 +74,7 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
               onClick={() => setMode('slider')}
               className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                 mode === 'slider'
-                  ? 'bg-[#2E6A35] text-white shadow-2xs'
+                  ? 'bg-[#213182] text-white shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -107,7 +107,7 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
 
           {repairList.length > 1 && (
             <div className="flex items-center gap-1">
-              <span className="text-[11px] font-bold text-[#2E6A2E]">
+              <span className="text-[11px] font-bold text-[#33701D]">
                 Foto Reparación:
               </span>
               <select
@@ -174,13 +174,13 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl overflow-hidden border border-[#3A8A3A]/30 bg-white shadow-xs flex flex-col">
-            <div className="bg-[#E5EFDB] px-4 py-2.5 border-b border-[#3A8A3A]/25 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F4224]">
-                <CheckCircle2 className="w-4 h-4 text-[#3A8A3A]" />
+          <div className="rounded-2xl overflow-hidden border border-[#46922B]/30 bg-white shadow-xs flex flex-col">
+            <div className="bg-[#EDF7E8] px-4 py-2.5 border-b border-[#46922B]/25 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F4A11]">
+                <CheckCircle2 className="w-4 h-4 text-[#46922B]" />
                 Después: Zona Reparada
               </span>
-              <span className="text-[11px] font-medium text-[#2E6A2E] tabular-nums">
+              <span className="text-[11px] font-medium text-[#33701D] tabular-nums">
                 {report.repairedAt
                   ? new Date(report.repairedAt).toLocaleDateString()
                   : 'En proceso'}
@@ -214,8 +214,8 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
                 </div>
               )}
             </div>
-            <div className="p-3 bg-[#E5EFDB]/40 text-xs text-slate-700 flex-1 border-t border-[#3A8A3A]/15">
-              <p className="font-semibold text-[#1F4224]">
+            <div className="p-3 bg-[#EDF7E8]/40 text-xs text-slate-700 flex-1 border-t border-[#46922B]/15">
+              <p className="font-semibold text-[#1F4A11]">
                 {selectedRepair?.caption ||
                   (report.repairNotes
                     ? 'Reparación ejecutada'
@@ -239,7 +239,7 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
               referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover"
             />
-            <span className="absolute top-3 right-3 bg-[#3A8A3A]/90 text-white text-xs font-bold px-3 py-1 rounded-lg shadow-xs">
+            <span className="absolute top-3 right-3 bg-[#46922B]/90 text-white text-xs font-bold px-3 py-1 rounded-lg shadow-xs">
               Después (Reparado)
             </span>
 
@@ -275,12 +275,12 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
               max="100"
               value={sliderPos}
               onChange={(e) => setSliderPos(Number(e.target.value))}
-              className="w-full accent-[#2E6A35] cursor-ew-resize"
+              className="w-full accent-[#213182] cursor-ew-resize"
               aria-label="Deslizar para comparar antes y después"
             />
             <div className="flex justify-between text-[11px] font-bold text-slate-500">
               <span className="text-rose-700">← Ver Daño Original</span>
-              <span className="text-[#2E6A2E]">Ver Zona Reparada →</span>
+              <span className="text-[#33701D]">Ver Zona Reparada →</span>
             </div>
           </div>
         </div>
@@ -306,7 +306,7 @@ export const BeforeAfterComparator: React.FC<BeforeAfterComparatorProps> = ({
               <span className="font-bold text-slate-900 block">
                 Costo de Reparación:
               </span>
-              <span className="font-extrabold text-[#2E6A2E] text-sm tabular-nums">
+              <span className="font-extrabold text-[#33701D] text-sm tabular-nums">
                 {formatMoney(convertedActualCost, currency)}
               </span>
             </div>

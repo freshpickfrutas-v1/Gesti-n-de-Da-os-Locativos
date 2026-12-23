@@ -85,7 +85,7 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
         className="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="bg-[#2E6A35] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-[#213182] text-white px-5 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-white/15 shrink-0">
               <CloudUpload className="w-5 h-5 text-white" />
@@ -117,7 +117,7 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
 
           {queue.length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <CheckCircle2 className="w-10 h-10 text-[#3A8A3A] mx-auto" />
+              <CheckCircle2 className="w-10 h-10 text-[#46922B] mx-auto" />
               <p className="text-sm font-bold text-slate-900">
                 Cola offline sincronizada por completo
               </p>
@@ -139,7 +139,7 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                        <span className="font-extrabold text-[#2E6A35]">
+                        <span className="font-extrabold text-[#213182]">
                           #{idx + 1} en cola
                         </span>
                         <span>·</span>
@@ -197,7 +197,7 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
                       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer disabled:opacity-60 ${
                         duplicateMatch
                           ? 'bg-amber-700 hover:bg-amber-800'
-                          : 'bg-[#3A8A3A] hover:bg-[#2E6A2E]'
+                          : 'bg-[#46922B] hover:bg-[#33701D]'
                       }`}
                     >
                       <CloudUpload className="w-3.5 h-3.5" />
@@ -230,7 +230,7 @@ export const OfflineSyncModal: React.FC<OfflineSyncModalProps> = ({
               type="button"
               disabled={processingId !== null}
               onClick={() => void handleSyncAllNonDuplicates()}
-              className="px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer"
             >
               Subir {nonDuplicateCount} reporte(s) sin duplicados
             </button>

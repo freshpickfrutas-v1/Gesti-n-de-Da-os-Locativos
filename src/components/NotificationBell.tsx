@@ -45,15 +45,15 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   const renderTypeIcon = (type: AppNotification['type']) => {
     switch (type) {
       case 'assigned':
-        return <Wrench className="w-4 h-4 text-[#2E6A35]" />;
+        return <Wrench className="w-4 h-4 text-[#213182]" />;
       case 'repaired':
         return <CheckCheck className="w-4 h-4 text-amber-600" />;
       case 'verified':
-        return <CheckCircle2 className="w-4 h-4 text-[#3A8A3A]" />;
+        return <CheckCircle2 className="w-4 h-4 text-[#46922B]" />;
       case 'rejected':
         return <AlertTriangle className="w-4 h-4 text-rose-600" />;
       default:
-        return <ClipboardList className="w-4 h-4 text-[#2E6A35]" />;
+        return <ClipboardList className="w-4 h-4 text-[#213182]" />;
     }
   };
 
@@ -75,7 +75,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
 
       {open && (
         <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-12 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden">
-          <div className="px-4 py-3 bg-[#2E6A35] text-white flex items-center justify-between gap-2">
+          <div className="px-4 py-3 bg-[#213182] text-white flex items-center justify-between gap-2">
             <div>
               <h3 className="text-xs sm:text-sm font-extrabold">
                 Notificaciones en Tiempo Real
@@ -115,7 +115,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                   className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
                     n.read
                       ? 'bg-white hover:bg-slate-50'
-                      : 'bg-[#EEF3E7]/70 hover:bg-[#EEF3E7]'
+                      : 'bg-[#EEF1FA]/70 hover:bg-[#EEF1FA]'
                   }`}
                 >
                   <div className="p-2 rounded-xl bg-white border border-slate-200 shrink-0 mt-0.5">
@@ -133,7 +133,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                         {n.title}
                       </span>
                       {!n.read && (
-                        <span className="w-2 h-2 rounded-full bg-[#3A8A3A] shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-[#46922B] shrink-0" />
                       )}
                     </div>
                     <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">

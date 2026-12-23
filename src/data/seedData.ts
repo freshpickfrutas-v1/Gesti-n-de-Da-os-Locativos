@@ -95,13 +95,13 @@ export const HIERARCHY_TIER_INFO: Record<
     title: 'Nivel 1 · Administración y Gerencia',
     subtitle:
       'Control total de la plataforma, reparaciones, costos, auditorías y gestión de accesos.',
-    badgeClass: 'bg-[#2E6A35] text-white',
+    badgeClass: 'bg-[#213182] text-white',
   },
   2: {
     title: 'Nivel 2 · Supervisión Operativa',
     subtitle:
       'Autoridad sobre operativos, asignación de prioridades, revisión en campo y pre-aprobación.',
-    badgeClass: 'bg-[#3A8A3A] text-white',
+    badgeClass: 'bg-[#46922B] text-white',
   },
   3: {
     title: 'Nivel 3 · Operarios de Campo',

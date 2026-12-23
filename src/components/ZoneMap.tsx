@@ -76,7 +76,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
   }, []);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E6E1D6] p-3 sm:p-4 flex flex-col">
+    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-3 sm:p-4 flex flex-col">
       <div className="relative flex-1 overflow-auto rounded-xl">
         <div style={{ width: `${scale * 100}%` }} className="min-w-full transition-[width] duration-200">
           <svg
@@ -87,12 +87,12 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
           >
             <defs>
               <pattern id="afc-surcos" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-36)">
-                <rect width="6" height="6" fill="#E4ECDA" />
-                <line x1="0" y1="0" x2="0" y2="6" stroke="#CFDDC0" strokeWidth="2" />
+                <rect width="6" height="6" fill="#EEF2F7" />
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#DCE3EE" strokeWidth="2" />
               </pattern>
             </defs>
-            <rect x="40" y="0" width="535" height="648" rx="14" fill="#F1EEE4" />
-            <polyline points={poly(MAP_ROAD)} fill="none" stroke="#E2D9C3" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="40" y="0" width="535" height="648" rx="14" fill="#F1F5F9" />
+            <polyline points={poly(MAP_ROAD)} fill="none" stroke="#E2E8F0" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
             {MAP_PONDS.map((p, i) => (
               <ellipse key={i} cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} fill="#BFD7E6" stroke="#A9C7DA" />
             ))}
@@ -111,7 +111,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
                     points={poly(area.outline)}
                     fill={ZONE_TINTS[area.zone]}
                     fillOpacity={isSel ? 0.5 : 0.32}
-                    stroke={isSel ? '#1F3A24' : '#FFFFFF'}
+                    stroke={isSel ? '#192563' : '#FFFFFF'}
                     strokeWidth={isSel ? 2.5 : 2}
                     strokeLinejoin="round"
                     className="hover:opacity-80 transition-opacity"
@@ -140,8 +140,8 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
                       width={chip.w}
                       height={CHIP_H}
                       rx={7}
-                      fill={open ? '#E07A2E' : '#2F8F3A'}
-                      stroke={isSel ? '#1F3A24' : '#FFFFFF'}
+                      fill={open ? '#E07A2E' : '#46922B'}
+                      stroke={isSel ? '#192563' : '#FFFFFF'}
                       strokeWidth={isSel ? 2 : 1.5}
                     />
                     <text
@@ -181,7 +181,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
             type="button"
             aria-label="Acercar"
             onClick={() => setScale((s) => Math.min(2, +(s + 0.25).toFixed(2)))}
-            className="w-8 h-8 rounded-lg bg-white border border-[#E6E1D6] shadow-xs flex items-center justify-center text-slate-700 hover:bg-[#F4F1EA] cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] shadow-xs flex items-center justify-center text-slate-700 hover:bg-[#F5F7FB] cursor-pointer"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -189,7 +189,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
             type="button"
             aria-label="Alejar"
             onClick={() => setScale((s) => Math.max(1, +(s - 0.25).toFixed(2)))}
-            className="w-8 h-8 rounded-lg bg-white border border-[#E6E1D6] shadow-xs flex items-center justify-center text-slate-700 hover:bg-[#F4F1EA] cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] shadow-xs flex items-center justify-center text-slate-700 hover:bg-[#F5F7FB] cursor-pointer"
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -197,9 +197,9 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
       </div>
 
       {selectedItem ? (
-        <div className="mt-3 px-3 py-2.5 rounded-xl bg-[#F4F1EA] text-xs space-y-2">
+        <div className="mt-3 px-3 py-2.5 rounded-xl bg-[#F5F7FB] text-xs space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-[#1F3A24]">
+            <span className="font-bold text-[#192563]">
               Zona {selectedItem.zone} · Válvula {selectedItem.valve} · {selectedItem.variety}
               <span className="font-semibold text-slate-600">
                 {' — '}
@@ -211,7 +211,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
             <button
               type="button"
               onClick={() => onOpenReports({ zone: selectedItem.zone, query: selectedItem.valve })}
-              className="font-bold text-[#2E6A35] hover:underline cursor-pointer"
+              className="font-bold text-[#213182] hover:underline cursor-pointer"
             >
               Ver reportes →
             </button>
@@ -234,7 +234,7 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
                       <span
                         key={letter}
                         className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold ${
-                          dmg ? 'bg-[#FDF1E8] border-[#F3C9AE] text-[#B4471A]' : 'bg-white border-[#E6E1D6] text-[#1F3A24]'
+                          dmg ? 'bg-[#FDF1E8] border-[#F3C9AE] text-[#B4471A]' : 'bg-white border-[#E2E8F0] text-[#192563]'
                         }`}
                       >
                         Tabla {letter} · {n} camas{dmg ? ` · ${dmg} daño${dmg === 1 ? '' : 's'}` : ''}
@@ -251,10 +251,10 @@ export const ZoneMap: React.FC<ZoneMapProps> = ({ reports, onOpenReports }) => {
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-          <span className="font-bold text-[#1F3A24]">Válvulas</span>
-          <span className="w-px h-3.5 bg-[#E6E1D6]" aria-hidden />
+          <span className="font-bold text-[#192563]">Válvulas</span>
+          <span className="w-px h-3.5 bg-[#E2E8F0]" aria-hidden />
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2F8F3A]" /> Operativa ({operative})
+            <span className="w-2.5 h-2.5 rounded-full bg-[#46922B]" /> Operativa ({operative})
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#E07A2E]" /> Con daño ({damaged})

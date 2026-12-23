@@ -120,11 +120,11 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
   const getRoleIcon = (role: UserRole) => {
     switch (role) {
       case 'admin':
-        return <Crown className="w-4 h-4 text-[#2E6A35]" />;
+        return <Crown className="w-4 h-4 text-[#213182]" />;
       case 'gerente':
-        return <Briefcase className="w-4 h-4 text-[#2E6A35]" />;
+        return <Briefcase className="w-4 h-4 text-[#213182]" />;
       case 'supervisor':
-        return <ShieldCheck className="w-4 h-4 text-[#3A8A3A]" />;
+        return <ShieldCheck className="w-4 h-4 text-[#46922B]" />;
       case 'operario':
         return <HardHat className="w-4 h-4 text-amber-700" />;
     }
@@ -205,7 +205,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
               className="h-9 w-11 object-contain rounded-lg border border-slate-200 p-0.5 bg-white shrink-0"
             />
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-extrabold text-[#2E6A35] truncate">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#213182] truncate">
                 Cuentas y Perfiles
               </h2>
               <p className="text-xs text-slate-500 truncate">{COMPANY_NAME}</p>
@@ -229,7 +229,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                   onClick={() => setActiveSection('cuentas')}
                   className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
                     activeSection === 'cuentas'
-                      ? 'bg-[#2E6A35] text-white'
+                      ? 'bg-[#213182] text-white'
                       : 'bg-white text-slate-700 border border-slate-200'
                   }`}
                 >
@@ -241,7 +241,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                   onClick={() => setActiveSection('videos')}
                   className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
                     activeSection === 'videos'
-                      ? 'bg-[#2E6A35] text-white'
+                      ? 'bg-[#213182] text-white'
                       : 'bg-white text-slate-700 border border-slate-200'
                   }`}
                 >
@@ -255,7 +255,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
               onClick={() => setActiveSection('perfil')}
               className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
                 activeSection === 'perfil'
-                  ? 'bg-[#2E6A35] text-white'
+                  ? 'bg-[#213182] text-white'
                   : 'bg-white text-slate-700 border border-slate-200'
               }`}
             >
@@ -285,7 +285,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                 onClose();
                 onOpenLoginModal();
               }}
-              className="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#2E6A35] text-white hover:bg-[#23542A] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold bg-[#213182] text-white hover:bg-[#192563] flex items-center gap-1.5 cursor-pointer"
             >
               <Cloud className="w-3.5 h-3.5" />
               <span>Iniciar sesión nube</span>
@@ -348,7 +348,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Guardar Autorización Google</span>
@@ -409,7 +409,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                                 onClick={() => void handleToggleUserActive(u)}
                                 className={`min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
                                   isUserActive
-                                    ? 'bg-[#E5EFDB] text-[#2E6A2E] hover:bg-[#E1F2D9]'
+                                    ? 'bg-[#EDF7E8] text-[#33701D] hover:bg-[#E1F2D9]'
                                     : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
                                 }`}
                               >
@@ -439,7 +439,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                           {inv.name} ({inv.email})
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="px-2 py-0.5 rounded-md bg-[#EEF3E7] text-[#2E6A35] font-bold text-[11px]">
+                          <span className="px-2 py-0.5 rounded-md bg-[#EEF1FA] text-[#213182] font-bold text-[11px]">
                             {inv.roleLabel}
                           </span>
                           <button
@@ -472,8 +472,8 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                   mediaConfig.videosEnabled &&
                   mediaConfig.cloudName &&
                   mediaConfig.uploadPreset
-                    ? 'bg-[#E5EFDB] border-[#3A8A3A]/30'
-                    : 'bg-[#EEF3E7] border-[#2E6A35]/20'
+                    ? 'bg-[#EDF7E8] border-[#46922B]/30'
+                    : 'bg-[#EEF1FA] border-[#213182]/20'
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -481,9 +481,9 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                     {mediaConfig.videosEnabled &&
                     mediaConfig.cloudName &&
                     mediaConfig.uploadPreset ? (
-                      <Film className="w-5 h-5 text-[#3A8A3A]" />
+                      <Film className="w-5 h-5 text-[#46922B]" />
                     ) : (
-                      <Camera className="w-5 h-5 text-[#2E6A35]" />
+                      <Camera className="w-5 h-5 text-[#213182]" />
                     )}
                   </span>
                   <div className="space-y-1">
@@ -512,7 +512,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                 <ol className="list-decimal list-inside space-y-1.5 text-xs text-slate-700">
                   <li>
                     Crea una cuenta gratuita en{' '}
-                    <span className="font-bold text-[#2E6A35]">
+                    <span className="font-bold text-[#213182]">
                       cloudinary.com
                     </span>{' '}
                     (plan Free, 25 GB de espacio y ancho de banda mensual sin tarjeta).
@@ -561,7 +561,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                     type="button"
                     disabled={savingMedia}
                     onClick={() => void handleSaveCloudinary(true)}
-                    className="min-h-[42px] px-4 py-2 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[42px] px-4 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Film className="w-4 h-4" />
                     <span>
@@ -578,7 +578,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                       onClick={() => void handleSaveCloudinary(false)}
                       className="min-h-[42px] px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Camera className="w-4 h-4 text-[#2E6A35]" />
+                      <Camera className="w-4 h-4 text-[#213182]" />
                       <span>Volver a Modo Solo Fotos</span>
                     </button>
                   )}
@@ -587,13 +587,13 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
             </div>
           ) : isCloudAuthenticated ? (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#EEF3E7] border border-[#2E6A35]/20 flex items-start justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-[#EEF1FA] border border-[#213182]/20 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <span className="p-2 rounded-xl bg-white border border-slate-200 shrink-0">
                     {getRoleIcon(currentUser.role)}
                   </span>
                   <div className="min-w-0 space-y-0.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2E6A35]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#213182]">
                       <Cloud className="w-3.5 h-3.5" />
                       Sesión conectada en la nube
                     </span>
@@ -610,7 +610,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                     </div>
                   </div>
                 </div>
-                <CheckCircle2 className="w-5 h-5 text-[#3A8A3A] shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-[#46922B] shrink-0" />
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -623,7 +623,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                       key={idx}
                       className="text-xs text-slate-700 flex items-center gap-2"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#3A8A3A] shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#46922B] shrink-0" />
                       <span>{action}</span>
                     </li>
                   ))}
@@ -665,7 +665,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                             }}
                             className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
                               isActive
-                                ? 'bg-[#EEF3E7] border-[#2E6A35] ring-1 ring-[#2E6A35]'
+                                ? 'bg-[#EEF1FA] border-[#213182] ring-1 ring-[#213182]'
                                 : 'bg-slate-50/70 border-slate-200 hover:bg-white hover:border-slate-300'
                             }`}
                           >
@@ -686,7 +686,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
                             </div>
 
                             {isActive && (
-                              <CheckCircle2 className="w-5 h-5 text-[#3A8A3A] shrink-0 mt-1" />
+                              <CheckCircle2 className="w-5 h-5 text-[#46922B] shrink-0 mt-1" />
                             )}
                           </button>
                         );
@@ -703,7 +703,7 @@ export const HierarchyModal: React.FC<HierarchyModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-5 py-2 bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold rounded-xl cursor-pointer"
+            className="min-h-[44px] px-5 py-2 bg-[#213182] hover:bg-[#192563] text-white text-xs font-bold rounded-xl cursor-pointer"
           >
             Cerrar
           </button>

@@ -132,8 +132,8 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
       onClick={() => setSection(id)}
       className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-colors cursor-pointer ${
         section === id
-          ? 'bg-[#2E6A35] border-[#2E6A35] text-white'
-          : 'bg-white border-[#E6E1D6] text-[#1F3A24] hover:border-[#C9DBB8]'
+          ? 'bg-[#213182] border-[#213182] text-white'
+          : 'bg-white border-[#E2E8F0] text-[#192563] hover:border-[#C7D0EE]'
       }`}
     >
       {label}
@@ -143,9 +143,9 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       <div className="flex items-start gap-3">
-        <UserCog className="w-8 h-8 text-[#1F3A24] mt-1 shrink-0" strokeWidth={1.7} />
+        <UserCog className="w-8 h-8 text-[#192563] mt-1 shrink-0" strokeWidth={1.7} />
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#1F3A24]">Equipo y roles</h1>
+          <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#192563]">Equipo y roles</h1>
           <p className="text-sm text-slate-600 mt-0.5 max-w-3xl">
             Autoriza el correo de Google de quien deba entrar al panel y elige su rol. Al primer ingreso queda activo
             con ese rol. Los operarios de campo entran con su carnet.
@@ -169,19 +169,19 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
         <>
           <form
             onSubmit={handleAdd}
-            className="bg-white rounded-2xl border border-[#E6E1D6] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.4fr_0.9fr_1fr_auto] gap-2.5 items-end"
+            className="bg-white rounded-2xl border border-[#E2E8F0] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.4fr_0.9fr_1fr_auto] gap-2.5 items-end"
           >
-            <label className="text-xs font-bold text-[#1F3A24]">
+            <label className="text-xs font-bold text-[#192563]">
               Persona
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nombre completo"
-                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E6E1D6] text-sm font-normal focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]/40"
+                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E2E8F0] text-sm font-normal focus:outline-hidden focus:ring-2 focus:ring-[#213182]/40"
               />
             </label>
-            <label className="text-xs font-bold text-[#1F3A24]">
+            <label className="text-xs font-bold text-[#192563]">
               Correo de Google
               <input
                 required
@@ -189,15 +189,15 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="correo@gmail.com"
-                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E6E1D6] text-sm font-normal focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]/40"
+                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E2E8F0] text-sm font-normal focus:outline-hidden focus:ring-2 focus:ring-[#213182]/40"
               />
             </label>
-            <label className="text-xs font-bold text-[#1F3A24]">
+            <label className="text-xs font-bold text-[#192563]">
               Rol
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
-                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E6E1D6] bg-white text-sm font-semibold"
+                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E2E8F0] bg-white text-sm font-semibold"
               >
                 {ROLE_OPTIONS.map((r) => (
                   <option key={r.value} value={r.value}>
@@ -206,19 +206,19 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
                 ))}
               </select>
             </label>
-            <label className="text-xs font-bold text-[#1F3A24]">
+            <label className="text-xs font-bold text-[#192563]">
               Área
               <input
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
                 placeholder="Área o finca"
-                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E6E1D6] text-sm font-normal focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]/40"
+                className="mt-1 w-full min-h-[42px] px-3 rounded-xl border border-[#E2E8F0] text-sm font-normal focus:outline-hidden focus:ring-2 focus:ring-[#213182]/40"
               />
             </label>
             <button
               type="submit"
               disabled={adding}
-              className="min-h-[42px] px-4 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="min-h-[42px] px-4 rounded-xl bg-[#213182] hover:bg-[#192563] text-white text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
               Autorizar
@@ -232,13 +232,13 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar persona o correo"
-              className="w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[#E6E1D6] bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35]/40"
+              className="w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[#E2E8F0] bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#213182]/40"
             />
           </label>
 
-          <div className="bg-white rounded-2xl border border-[#E6E1D6] overflow-x-auto">
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-[#FAF8F3] text-[#1F3A24] text-[11px] uppercase tracking-wider">
+              <thead className="bg-[#F8FAFC] text-[#192563] text-[11px] uppercase tracking-wider">
                 <tr>
                   <th className="text-left px-4 py-3">Persona</th>
                   <th className="text-left px-4 py-3">Correo</th>
@@ -253,8 +253,8 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
                   const isSelf = r.kind === 'user' && (r.user.uid || r.user.id) === currentUid;
                   const locked = isMainAdmin || isSelf;
                   return (
-                    <tr key={r.key} className="border-t border-[#EFEBE2]">
-                      <td className="px-4 py-3 font-semibold text-[#1F3A24]">
+                    <tr key={r.key} className="border-t border-[#EEF1F6]">
+                      <td className="px-4 py-3 font-semibold text-[#192563]">
                         {r.name || '—'}
                         {isSelf && <span className="ml-1.5 text-[10px] font-bold text-slate-400">(tú)</span>}
                       </td>
@@ -282,7 +282,7 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
                               `${r.name}: ahora es ${label}.`
                             );
                           }}
-                          className="border border-[#D6D1C6] rounded-lg px-2 py-1.5 text-sm bg-white disabled:opacity-60"
+                          className="border border-[#CBD5E1] rounded-lg px-2 py-1.5 text-sm bg-white disabled:opacity-60"
                         >
                           {ROLE_OPTIONS.map((o) => (
                             <option key={o.value} value={o.value}>
@@ -308,7 +308,7 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
                               )
                             }
                             className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap disabled:cursor-default cursor-pointer ${
-                              r.active ? 'bg-[#D7E9CB] text-[#23542A]' : 'bg-slate-200 text-slate-600'
+                              r.active ? 'bg-[#E1F2D9] text-[#192563]' : 'bg-slate-200 text-slate-600'
                             }`}
                             title={locked ? undefined : r.active ? 'Clic para desactivar' : 'Clic para activar'}
                           >
@@ -353,8 +353,8 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
       )}
 
       {section === 'carnets' && (
-        <div className="bg-white rounded-2xl border border-[#E6E1D6] p-4 sm:p-5">
-          <div className="flex items-center gap-2 mb-3 text-[#1F3A24]">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5">
+          <div className="flex items-center gap-2 mb-3 text-[#192563]">
             <HardHat className="w-5 h-5" />
             <h2 className="text-base font-extrabold">Personal de campo con carnet</h2>
           </div>
@@ -363,9 +363,9 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
       )}
 
       {section === 'permisos' && (
-        <div className="bg-white rounded-2xl border border-[#E6E1D6] overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-[#FAF8F3] text-[#1F3A24] text-[11px] uppercase tracking-wider">
+            <thead className="bg-[#F8FAFC] text-[#192563] text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="text-left px-4 py-3">Permiso</th>
                 {ROLE_OPTIONS.map((r) => (
@@ -377,12 +377,12 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
             </thead>
             <tbody>
               {PERMISSIONS.map((p) => (
-                <tr key={p.label} className="border-t border-[#EFEBE2]">
-                  <td className="px-4 py-3 font-semibold text-[#1F3A24]">{p.label}</td>
+                <tr key={p.label} className="border-t border-[#EEF1F6]">
+                  <td className="px-4 py-3 font-semibold text-[#192563]">{p.label}</td>
                   {ROLE_OPTIONS.map((r) => (
                     <td key={r.value} className="px-4 py-3 text-center">
                       {p.roles.includes(r.value) ? (
-                        <Check className="w-4 h-4 text-[#2E6A35] inline" />
+                        <Check className="w-4 h-4 text-[#213182] inline" />
                       ) : (
                         <Minus className="w-4 h-4 text-slate-300 inline" />
                       )}
@@ -392,7 +392,7 @@ export const TeamRolesView: React.FC<TeamRolesViewProps> = ({
               ))}
             </tbody>
           </table>
-          <p className="px-4 py-3 text-[11px] text-slate-500 border-t border-[#EFEBE2]">
+          <p className="px-4 py-3 text-[11px] text-slate-500 border-t border-[#EEF1F6]">
             Los operarios de campo (carnet) tienen los mismos permisos que el rol Operario.
           </p>
         </div>

@@ -15,13 +15,13 @@ export const BrandMark: React.FC<{ compact?: boolean; light?: boolean }> = ({
       }`}
     />
     <span
-      className={`w-px self-stretch ${light ? 'bg-white/60' : 'bg-[#1F3A24]/25'} shrink-0`}
+      className={`w-px self-stretch ${light ? 'bg-white/60' : 'bg-[#192563]/25'} shrink-0`}
       aria-hidden
     />
     <span
       className={`font-extrabold leading-[1.05] tracking-tight ${
         compact ? 'text-[11px]' : 'text-[13px]'
-      } ${light ? 'text-white' : 'text-[#1F3A24]'}`}
+      } ${light ? 'text-white' : 'text-[#192563]'}`}
     >
       ANDEAN FRUIT
       <br />
