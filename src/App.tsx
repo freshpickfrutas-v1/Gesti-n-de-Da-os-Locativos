@@ -469,8 +469,8 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F4F1EA] flex flex-col items-center justify-center p-6 space-y-4">
-        <div className="w-10 h-10 border-4 border-[#2E6A35] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F5F7FB] flex flex-col items-center justify-center p-6 space-y-4">
+        <div className="w-10 h-10 border-4 border-[#213182] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs font-bold text-slate-600">
           Iniciando plataforma ANDEAN FRUIT COMPANY SAS...
         </p>
@@ -483,7 +483,7 @@ export default function App() {
       <>
         {toastMessage && (
           <div className="fixed top-4 right-4 left-4 sm:left-auto z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700">
-            <CheckCircle2 className="w-4 h-4 text-[#3A8A3A] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#46922B] shrink-0" />
             <span>{toastMessage}</span>
           </div>
         )}
@@ -570,8 +570,8 @@ export default function App() {
       onSignOut={() => void handleSignOut()}
     >
       {toastMessage && (
-        <div className="no-print fixed top-16 sm:top-5 right-3 sm:right-5 left-3 sm:left-auto z-50 bg-[#1F3A24] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-[#9BD08A] shrink-0" />
+        <div className="no-print fixed top-16 sm:top-5 right-3 sm:right-5 left-3 sm:left-auto z-50 bg-[#192563] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#9FD88A] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -581,10 +581,10 @@ export default function App() {
         reports.length === 0 &&
         currentUser.role === 'admin' &&
         safeTab !== 'campo' && (
-          <div className="no-print mb-4 p-4 rounded-2xl bg-white border border-[#E6E1D6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="no-print mb-4 p-4 rounded-2xl bg-white border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <h3 className="text-sm font-extrabold text-[#1F3A24] flex items-center gap-1.5">
-                <Database className="w-4 h-4 text-[#2E6A35]" />
+              <h3 className="text-sm font-extrabold text-[#192563] flex items-center gap-1.5">
+                <Database className="w-4 h-4 text-[#213182]" />
                 Base de datos en la nube lista
               </h3>
               <p className="text-xs text-slate-600">
@@ -596,7 +596,7 @@ export default function App() {
               type="button"
               disabled={isSeedingCloud}
               onClick={handleSeedCloud}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] disabled:opacity-60 text-white text-xs font-bold shrink-0 cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] disabled:opacity-60 text-white text-xs font-bold shrink-0 cursor-pointer"
             >
               {isSeedingCloud ? 'Cargando...' : 'Cargar 5 reportes de muestra'}
             </button>
@@ -605,7 +605,7 @@ export default function App() {
 
       {isLoading && safeTab !== 'campo' ? (
         <div className="py-20 text-center space-y-3">
-          <div className="w-8 h-8 border-4 border-[#2E6A35] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-8 h-8 border-4 border-[#213182] border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-xs font-semibold text-slate-500">
             Sincronizando reportes desde la nube...
           </p>

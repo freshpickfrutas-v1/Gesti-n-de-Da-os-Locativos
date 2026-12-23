@@ -99,9 +99,9 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
       <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden border border-slate-200 my-6 flex flex-col max-h-[90vh]">
-        <div className="bg-[#2E6A35] text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-[#213182] text-white px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <span className="text-xs font-mono font-extrabold px-2.5 py-1 rounded-md bg-[#3A8A3A] text-white tabular-nums">
+            <span className="text-xs font-mono font-extrabold px-2.5 py-1 rounded-md bg-[#46922B] text-white tabular-nums">
               {report.code}
             </span>
             <div>
@@ -145,7 +145,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                       ? 'text-rose-700'
                       : report.priority === 'media'
                       ? 'text-amber-700'
-                      : 'text-[#2E6A35]'
+                      : 'text-[#213182]'
                   }`}
                 >
                   Prioridad: {report.priority}
@@ -168,7 +168,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     onClose();
                     onOpenAssignModal(report);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold shadow-md transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] text-white text-xs font-bold shadow-md transition-colors cursor-pointer"
                 >
                   <UserCheck className="w-4 h-4" />
                   {report.assignedTo ? 'Reasignar Operario' : 'Asignar Operario'}
@@ -181,7 +181,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     onClose();
                     onOpenVerificationModal(report);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] text-white text-xs font-bold shadow-md transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] text-white text-xs font-bold shadow-md transition-colors cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   Auditar y Certificar
@@ -206,7 +206,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
           {hasBeforeAfter && (
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-4 h-4 text-[#3A8A3A]" />
+                <Sparkles className="w-4 h-4 text-[#46922B]" />
                 <h3 className="text-sm font-bold text-slate-900">
                   Demostración y Comparación de la Zona
                 </h3>
@@ -274,8 +274,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
           {report.mediaRepair.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-xs font-bold text-[#2E6A2E] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#3A8A3A]" />
+              <h3 className="text-xs font-bold text-[#33701D] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#46922B]" />
                 Evidencia de la Zona Reparada ({report.mediaRepair.length}{' '}
                 fotos/videos)
               </h3>
@@ -326,7 +326,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 Localización Agrícola
               </span>
               <div className="flex items-start gap-2 text-xs text-slate-800">
-                <MapPin className="w-4 h-4 text-[#3A8A3A] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#46922B] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold">{report.zone}</p>
                   {report.specificLocation && (
@@ -335,8 +335,8 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 </div>
               </div>
               {report.qrVerification && (
-                <div className="flex items-start gap-2 text-xs text-[#1F4224]">
-                  <ShieldCheck className="w-4 h-4 text-[#3A8A3A] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 text-xs text-[#1F4A11]">
+                  <ShieldCheck className="w-4 h-4 text-[#46922B] shrink-0 mt-0.5" />
                   <p>
                     <span className="font-bold">
                       QR escaneado: {describeQrSpot(report.qrVerification)}
@@ -353,7 +353,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               )}
               {report.geoLocation ? (
                 <div className="flex items-start gap-2 text-xs text-slate-800">
-                  <LocateFixed className="w-4 h-4 text-[#2E6A35] shrink-0 mt-0.5" />
+                  <LocateFixed className="w-4 h-4 text-[#213182] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold tabular-nums">
                       {formatCoords(report.geoLocation)}{' '}
@@ -365,7 +365,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                       href={buildMapsUrl(report.geoLocation)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#2E6A35] font-bold hover:underline"
+                      className="inline-flex items-center gap-1 text-[#213182] font-bold hover:underline"
                     >
                       Ver en el mapa
                       <ExternalLink className="w-3 h-3" />
@@ -411,7 +411,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     <span className="text-slate-500 block">
                       Asignado para reparación:
                     </span>
-                    <span className="font-bold text-[#2E6A35]">
+                    <span className="font-bold text-[#213182]">
                       {report.assignedTo.name} ({report.assignedTo.role})
                     </span>
                   </div>
@@ -439,7 +439,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                     <span className="text-slate-500 block">
                       Costo real ejecutado:
                     </span>
-                    <span className="font-extrabold text-[#2E6A2E] tabular-nums">
+                    <span className="font-extrabold text-[#33701D] tabular-nums">
                       {formatMoney(
                         getReportCostInCurrency(
                           report,
@@ -516,7 +516,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+            className="px-5 py-2 bg-[#213182] hover:bg-[#192563] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
           >
             Cerrar Expediente
           </button>

@@ -73,7 +73,7 @@ const PRIORITY_OPTIONS: Array<{
   {
     value: 'baja',
     label: 'Baja',
-    activeClass: 'bg-[#2E6A35] text-white border-[#2E6A35] shadow-xs',
+    activeClass: 'bg-[#213182] text-white border-[#213182] shadow-xs',
   },
   {
     value: 'media',
@@ -403,7 +403,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
       <div
         className={
           isPage
-            ? 'bg-white rounded-2xl w-full border border-[#E6E1D6] flex flex-col'
+            ? 'bg-white rounded-2xl w-full border border-[#E2E8F0] flex flex-col'
             : 'bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col'
         }
         onClick={(e) => e.stopPropagation()}
@@ -414,7 +414,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
 
         <div
           className={`${isPage ? 'hidden' : ''} ${
-            offlineMode ? 'bg-amber-800' : 'bg-[#2E6A35]'
+            offlineMode ? 'bg-amber-800' : 'bg-[#213182]'
           } text-white px-5 py-3.5 sm:py-4 flex items-center justify-between shrink-0`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -519,16 +519,16 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                 type="button"
                 disabled={uploadProgress !== null}
                 onClick={() => photoInputRef.current?.click()}
-                className="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 border-[#3A8A3A]/35 bg-[#E5EFDB] hover:bg-[#E1F2D9] active:scale-[0.98] transition-all text-[#1F4224] cursor-pointer disabled:opacity-60"
+                className="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 border-[#46922B]/35 bg-[#EDF7E8] hover:bg-[#E1F2D9] active:scale-[0.98] transition-all text-[#1F4A11] cursor-pointer disabled:opacity-60"
               >
-                <div className="w-9 h-9 rounded-full bg-[#3A8A3A] text-white flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#46922B] text-white flex items-center justify-center shrink-0">
                   <Camera className="w-5 h-5" />
                 </div>
                 <div className="text-left">
                   <span className="text-xs sm:text-sm font-extrabold block leading-tight">
                     Tomar Foto
                   </span>
-                  <span className="text-[10px] text-[#2E6A2E]">Cámara</span>
+                  <span className="text-[10px] text-[#33701D]">Cámara</span>
                 </div>
               </button>
 
@@ -537,16 +537,16 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                   type="button"
                   disabled={uploadProgress !== null}
                   onClick={() => videoInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 border-[#2E6A35]/30 bg-[#EEF3E7] hover:bg-[#E0E6F8] active:scale-[0.98] transition-all text-[#23542A] cursor-pointer disabled:opacity-60"
+                  className="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 border-[#213182]/30 bg-[#EEF1FA] hover:bg-[#E0E6F8] active:scale-[0.98] transition-all text-[#192563] cursor-pointer disabled:opacity-60"
                 >
-                  <div className="w-9 h-9 rounded-full bg-[#2E6A35] text-white flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-[#213182] text-white flex items-center justify-center shrink-0">
                     <Film className="w-5 h-5" />
                   </div>
                   <div className="text-left">
                     <span className="text-xs sm:text-sm font-extrabold block leading-tight">
                       Grabar Video
                     </span>
-                    <span className="text-[10px] text-[#2E6A35]">
+                    <span className="text-[10px] text-[#213182]">
                       {uploadProgress !== null
                         ? `${uploadProgress}%`
                         : 'Cloudinary nube'}
@@ -558,16 +558,16 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                   type="button"
                   disabled={uploadProgress !== null}
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 border-[#2E6A35]/25 bg-[#EEF3E7] hover:bg-[#E0E6F8] active:scale-[0.98] transition-all text-[#23542A] cursor-pointer disabled:opacity-60"
+                  className="flex items-center justify-center gap-2.5 p-3.5 rounded-2xl border-2 border-[#213182]/25 bg-[#EEF1FA] hover:bg-[#E0E6F8] active:scale-[0.98] transition-all text-[#192563] cursor-pointer disabled:opacity-60"
                 >
-                  <div className="w-9 h-9 rounded-full bg-[#2E6A35] text-white flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-[#213182] text-white flex items-center justify-center shrink-0">
                     <Upload className="w-5 h-5" />
                   </div>
                   <div className="text-left">
                     <span className="text-xs sm:text-sm font-extrabold block leading-tight">
                       Subir Foto
                     </span>
-                    <span className="text-[10px] text-[#2E6A35]">Galería</span>
+                    <span className="text-[10px] text-[#213182]">Galería</span>
                   </div>
                 </button>
               )}
@@ -583,13 +583,13 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
 
             {uploadProgress !== null && (
               <div className="space-y-1">
-                <div className="flex justify-between text-[11px] font-bold text-[#2E6A35]">
+                <div className="flex justify-between text-[11px] font-bold text-[#213182]">
                   <span>Subiendo video a Cloudinary...</span>
                   <span className="tabular-nums">{uploadProgress}%</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                   <div
-                    className="h-full bg-[#2E6A35] transition-all"
+                    className="h-full bg-[#213182] transition-all"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
@@ -608,7 +608,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                   type="button"
                   disabled={uploadProgress !== null}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 text-[#2E6A35] font-bold hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#213182] font-bold hover:underline cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Subir foto o video desde galería</span>
@@ -673,13 +673,13 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
           {/* Paso 2: Ubicación (QR de válvula + GPS) */}
           <div className="space-y-2.5">
             <label className="text-xs font-extrabold text-slate-800 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-[#3A8A3A]" />
+              <MapPin className="w-3.5 h-3.5 text-[#46922B]" />
               Paso 2 · Ubicación del Daño *
             </label>
 
             {pendingVariety && (
-              <div className="p-3 rounded-2xl border-2 border-[#2E6A35]/30 bg-[#EEF3E7] space-y-2">
-                <p className="text-xs font-extrabold text-[#2E6A35] leading-snug">
+              <div className="p-3 rounded-2xl border-2 border-[#213182]/30 bg-[#EEF1FA] space-y-2">
+                <p className="text-xs font-extrabold text-[#213182] leading-snug">
                   Escaneaste {describeQrSpot(pendingVariety.parsed)}. ¿Qué variedad es?
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -688,7 +688,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                       key={opt.value}
                       type="button"
                       onClick={() => applyQrSpot(opt, pendingVariety.parsed)}
-                      className="px-3 py-2 rounded-xl bg-white border border-[#2E6A35]/30 text-xs font-bold text-[#2E6A35] hover:bg-[#2E6A35] hover:text-white active:scale-95 transition-all cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-white border border-[#213182]/30 text-xs font-bold text-[#213182] hover:bg-[#213182] hover:text-white active:scale-95 transition-all cursor-pointer"
                     >
                       {opt.valve} · {opt.variety}
                     </button>
@@ -705,16 +705,16 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
             )}
 
             {qrVerification ? (
-              <div className="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-[#3A8A3A]/40 bg-[#E5EFDB]">
+              <div className="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-[#46922B]/40 bg-[#EDF7E8]">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-[#3A8A3A] text-white flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-[#46922B] text-white flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-extrabold text-[#1F4224] block leading-tight">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#1F4A11] block leading-tight">
                       {describeQrSpot(qrVerification)} verificada con QR
                     </span>
-                    <span className="text-[10px] text-[#2E6A2E]">
+                    <span className="text-[10px] text-[#33701D]">
                       Escaneado a las{' '}
                       {new Date(qrVerification.scannedAt).toLocaleTimeString('es-CO', {
                         hour: '2-digit',
@@ -726,7 +726,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowQrScanner(true)}
-                  className="text-[11px] font-bold text-[#2E6A35] hover:underline cursor-pointer shrink-0"
+                  className="text-[11px] font-bold text-[#213182] hover:underline cursor-pointer shrink-0"
                 >
                   Escanear otro
                 </button>
@@ -735,9 +735,9 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowQrScanner(true)}
-                className="w-full flex items-center gap-2.5 p-3.5 rounded-2xl border-2 border-dashed border-[#3A8A3A]/50 bg-white hover:bg-[#E5EFDB] active:scale-[0.99] transition-all text-[#1F4224] cursor-pointer"
+                className="w-full flex items-center gap-2.5 p-3.5 rounded-2xl border-2 border-dashed border-[#46922B]/50 bg-white hover:bg-[#EDF7E8] active:scale-[0.99] transition-all text-[#1F4A11] cursor-pointer"
               >
-                <div className="w-9 h-9 rounded-full bg-[#3A8A3A] text-white flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#46922B] text-white flex items-center justify-center shrink-0">
                   <QrCode className="w-5 h-5" />
                 </div>
                 <div className="text-left">
@@ -745,7 +745,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                     Escanear QR de la Cama o Válvula
                     {REQUIRE_QR_SCAN ? ' *' : ''}
                   </span>
-                  <span className="text-[10px] text-[#2E6A2E]">
+                  <span className="text-[10px] text-[#33701D]">
                     Llena la ubicación sola y confirma que estás en el punto
                   </span>
                 </div>
@@ -763,9 +763,9 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
             >
               <span className="flex items-center gap-1.5 min-w-0">
                 {gpsStatus === 'searching' ? (
-                  <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin text-[#2E6A35]" />
+                  <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin text-[#213182]" />
                 ) : gpsStatus === 'ok' ? (
-                  <LocateFixed className="w-3.5 h-3.5 shrink-0 text-[#3A8A3A]" />
+                  <LocateFixed className="w-3.5 h-3.5 shrink-0 text-[#46922B]" />
                 ) : (
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
                 )}
@@ -783,7 +783,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                 <button
                   type="button"
                   onClick={startGps}
-                  className="inline-flex items-center gap-1 font-bold text-[#2E6A35] hover:underline cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 font-bold text-[#213182] hover:underline cursor-pointer shrink-0"
                 >
                   <RefreshCw className="w-3 h-3" />
                   {gpsStatus === 'error' ? 'Reintentar' : 'Actualizar'}
@@ -800,7 +800,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
               <select
                 value={zone}
                 onChange={(e) => handleZoneChange(e.target.value)}
-                className="w-full min-h-[44px] text-xs font-semibold text-slate-900 px-3 py-2 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35] bg-slate-50 focus:bg-white"
+                className="w-full min-h-[44px] text-xs font-semibold text-slate-900 px-3 py-2 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182] bg-slate-50 focus:bg-white"
               >
                 {ZONE_GROUPS.map((group) => (
                   <optgroup key={group.zoneKey} label={group.zoneLabel}>
@@ -823,7 +823,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                 value={specificLocation}
                 onChange={(e) => setSpecificLocation(e.target.value)}
                 placeholder="Ej: Surco 4, cabecera norte..."
-                className="w-full min-h-[44px] text-xs text-slate-800 px-3 py-2 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35] bg-white"
+                className="w-full min-h-[44px] text-xs text-slate-800 px-3 py-2 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182] bg-white"
               />
             </div>
           </div>
@@ -844,13 +844,13 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                     onClick={() => applyTemplate(tpl)}
                     className={`min-h-[46px] px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-1.5 ${
                       isSelected
-                        ? 'border-[#2E6A35] bg-[#EEF3E7] text-[#23542A] ring-2 ring-[#2E6A35]/40'
+                        ? 'border-[#213182] bg-[#EEF1FA] text-[#192563] ring-2 ring-[#213182]/40'
                         : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800'
                     }`}
                   >
                     <span className="leading-snug">{tpl.title}</span>
                     {isSelected && (
-                      <CheckCircle2 className="w-4 h-4 text-[#2E6A35] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#213182] shrink-0" />
                     )}
                   </button>
                 );
@@ -892,7 +892,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                       if (errorMsg) setErrorMsg(null);
                     }}
                     placeholder="Ej: Llave de paso dañada en entrada..."
-                    className="w-full min-h-[40px] text-xs text-slate-900 font-semibold px-3 py-2 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35] bg-white"
+                    className="w-full min-h-[40px] text-xs text-slate-900 font-semibold px-3 py-2 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182] bg-white"
                   />
                 </div>
 
@@ -904,7 +904,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full min-h-[40px] text-xs text-slate-800 px-2.5 py-2 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35] bg-white"
+                    className="w-full min-h-[40px] text-xs text-slate-800 px-2.5 py-2 rounded-lg border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182] bg-white"
                   >
                     {DAMAGE_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -954,7 +954,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Agrega detalles útiles para la reparación si es necesario..."
-                className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#2E6A35] bg-white"
+                className="w-full text-xs text-slate-800 p-2.5 rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-[#213182] bg-white"
               />
             </div>
           </div>
@@ -974,7 +974,7 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
               className={`flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-md transition-all cursor-pointer disabled:opacity-60 ${
                 offlineMode
                   ? 'bg-amber-700 hover:bg-amber-800'
-                  : 'bg-[#3A8A3A] hover:bg-[#2E6A2E]'
+                  : 'bg-[#46922B] hover:bg-[#33701D]'
               }`}
             >
               <Send className="w-4 h-4" />

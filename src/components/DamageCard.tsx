@@ -62,7 +62,7 @@ export const DamageCard: React.FC<DamageCardProps> = ({
         );
       case 'en_proceso':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#2E6A35]/95 text-white">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#213182]/95 text-white">
             <Wrench className="w-3 h-3" />
             En Reparación
           </span>
@@ -76,7 +76,7 @@ export const DamageCard: React.FC<DamageCardProps> = ({
         );
       case 'verificado':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#3A8A3A]/95 text-white">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#46922B]/95 text-white">
             <CheckCircle2 className="w-3 h-3" />
             Verificado
           </span>
@@ -123,7 +123,7 @@ export const DamageCard: React.FC<DamageCardProps> = ({
   return (
     <div
       id={`damage-card-${report.id}`}
-      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:border-[#2E6A35]/40 transition-all flex flex-col group"
+      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:border-[#213182]/40 transition-all flex flex-col group"
     >
       <div
         onClick={() => onViewDetail(report)}
@@ -173,13 +173,13 @@ export const DamageCard: React.FC<DamageCardProps> = ({
         <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5">
             {hasVideo && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#2E6A35]/90 text-white px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#213182]/90 text-white px-2 py-0.5 rounded-md">
                 <Film className="w-3 h-3" />
                 Video
               </span>
             )}
             {hasBeforeAfter && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#3A8A3A]/90 text-white px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#46922B]/90 text-white px-2 py-0.5 rounded-md">
                 <Sparkles className="w-3 h-3" />
                 Antes y Después
               </span>
@@ -193,13 +193,13 @@ export const DamageCard: React.FC<DamageCardProps> = ({
 
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-1.5 text-xs text-[#2E6A2E] font-semibold mb-1 truncate">
-            <MapPin className="w-3.5 h-3.5 shrink-0 text-[#3A8A3A]" />
+          <div className="flex items-center gap-1.5 text-xs text-[#33701D] font-semibold mb-1 truncate">
+            <MapPin className="w-3.5 h-3.5 shrink-0 text-[#46922B]" />
             <span className="truncate">{report.zone}</span>
             {report.qrVerification && (
               <span
                 title={`QR escaneado en campo: ${describeQrSpot(report.qrVerification)}`}
-                className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded-md bg-[#E5EFDB] text-[#1F4224] text-[10px] font-extrabold"
+                className="inline-flex items-center gap-0.5 shrink-0 px-1.5 py-0.5 rounded-md bg-[#EDF7E8] text-[#1F4A11] text-[10px] font-extrabold"
               >
                 <ShieldCheck className="w-3 h-3" />
                 QR
@@ -208,7 +208,7 @@ export const DamageCard: React.FC<DamageCardProps> = ({
           </div>
           <h3
             onClick={() => onViewDetail(report)}
-            className="text-sm font-bold text-slate-900 group-hover:text-[#2E6A35] transition-colors line-clamp-2 cursor-pointer"
+            className="text-sm font-bold text-slate-900 group-hover:text-[#213182] transition-colors line-clamp-2 cursor-pointer"
           >
             {report.title}
           </h3>
@@ -219,8 +219,8 @@ export const DamageCard: React.FC<DamageCardProps> = ({
 
         <div className="mt-4 pt-3 border-t border-slate-100">
           {report.assignedTo && (
-            <div className="mb-2 px-2.5 py-1 rounded-lg bg-[#EEF3E7] border border-[#2E6A35]/20 text-[11px] font-semibold text-[#23542A] flex items-center gap-1.5 truncate">
-              <UserCheck className="w-3.5 h-3.5 text-[#2E6A35] shrink-0" />
+            <div className="mb-2 px-2.5 py-1 rounded-lg bg-[#EEF1FA] border border-[#213182]/20 text-[11px] font-semibold text-[#192563] flex items-center gap-1.5 truncate">
+              <UserCheck className="w-3.5 h-3.5 text-[#213182] shrink-0" />
               <span className="truncate">
                 Asignado a: {report.assignedTo.name}
               </span>
@@ -251,7 +251,7 @@ export const DamageCard: React.FC<DamageCardProps> = ({
               <button
                 type="button"
                 onClick={() => onAssign(report)}
-                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#2E6A35] hover:bg-[#23542A] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#213182] hover:bg-[#192563] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <UserCheck className="w-3.5 h-3.5" />
                 {report.assignedTo ? 'Reasignar' : 'Asignar'}
@@ -262,7 +262,7 @@ export const DamageCard: React.FC<DamageCardProps> = ({
               <button
                 type="button"
                 onClick={() => onVerify(report)}
-                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#3A8A3A] hover:bg-[#2E6A2E] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#46922B] hover:bg-[#33701D] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Auditar

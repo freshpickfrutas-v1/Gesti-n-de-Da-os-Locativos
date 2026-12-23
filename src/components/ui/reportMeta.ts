@@ -1,16 +1,16 @@
 import { getReportCostInCurrency } from '../../services/currency';
 import { CurrencyCode, DamageReport, DamageStatus, User } from '../../types';
 
-/** Colores de la consola de campo (fondo hueso, hoja verde). */
+/** Colores de la app: azul Andean con verde hoja (la paleta de siempre). */
 export const UI = {
-  bg: '#F4F1EA',
-  ink: '#1F3A24',
-  primary: '#2E6A35',
-  primaryHover: '#23542A',
-  leaf: '#3A8A3A',
-  leafSoft: '#E5EFDB',
-  navActive: '#DCE8CF',
-  line: '#E6E1D6',
+  bg: '#F5F7FB',
+  ink: '#192563',
+  primary: '#213182',
+  primaryHover: '#192563',
+  leaf: '#46922B',
+  leafSoft: '#EDF7E8',
+  navActive: '#E0E6F8',
+  line: '#E2E8F0',
   orange: '#D9662B',
 };
 
@@ -25,8 +25,8 @@ export const STATUS_META: Record<
   },
   en_proceso: {
     label: 'En reparación',
-    chip: 'bg-[#E5EFDB] text-[#2E6A2E]',
-    dot: 'bg-[#3A8A3A]',
+    chip: 'bg-[#EEF1FA] text-[#213182]',
+    dot: 'bg-[#213182]',
   },
   reparado: {
     label: 'Por verificar',
@@ -35,8 +35,8 @@ export const STATUS_META: Record<
   },
   verificado: {
     label: 'Aprobado',
-    chip: 'bg-[#D7E9CB] text-[#23542A]',
-    dot: 'bg-[#2E6A35]',
+    chip: 'bg-[#E1F2D9] text-[#33701D]',
+    dot: 'bg-[#46922B]',
   },
   rechazado: {
     label: 'Con observaciones',

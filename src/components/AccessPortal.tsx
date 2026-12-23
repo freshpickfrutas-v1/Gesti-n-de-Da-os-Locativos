@@ -52,8 +52,8 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#ECE8DE] flex items-stretch md:items-center justify-center md:p-6 font-['Plus_Jakarta_Sans',sans-serif] text-[#1F3A24]">
-      <div className="w-full max-w-5xl md:rounded-3xl overflow-hidden bg-[#F4F1EA] md:shadow-xl md:border md:border-[#E6E1D6] grid grid-cols-1 md:grid-cols-[1fr_1.05fr]">
+    <div className="min-h-screen bg-[#EEF1FA] flex items-stretch md:items-center justify-center md:p-6 font-['Plus_Jakarta_Sans',sans-serif] text-[#192563]">
+      <div className="w-full max-w-5xl md:rounded-3xl overflow-hidden bg-[#F5F7FB] md:shadow-xl md:border md:border-[#E2E8F0] grid grid-cols-1 md:grid-cols-[1fr_1.05fr]">
         {/* Foto de la finca */}
         <div className="relative h-44 sm:h-56 md:h-auto md:min-h-[640px]">
           <img
@@ -73,7 +73,7 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
             <PWAInstallButton compact />
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold ${
-                isOnline ? 'bg-[#E5EFDB] text-[#2E6A2E]' : 'bg-[#FDF1E8] text-[#B4471A]'
+                isOnline ? 'bg-[#EDF7E8] text-[#33701D]' : 'bg-[#FDF1E8] text-[#B4471A]'
               }`}
             >
               {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
@@ -100,23 +100,23 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
           )}
 
           {/* Niveles 1 y 2 */}
-          <section className="bg-white rounded-2xl border border-[#E6E1D6] p-5 sm:p-6">
+          <section className="bg-white rounded-2xl border border-[#E2E8F0] p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex px-3 py-1 rounded-full bg-[#DCE8CF] text-[#1F3A24] text-xs font-bold">
+                <span className="inline-flex px-3 py-1 rounded-full bg-[#E0E6F8] text-[#192563] text-xs font-bold">
                   Niveles 1-2
                 </span>
                 <h2 className="mt-2 text-xl sm:text-2xl font-extrabold leading-tight tracking-tight">
                   Administración, Gerencia y Supervisión
                 </h2>
               </div>
-              <Users className="w-10 h-10 shrink-0 text-[#1F3A24]" strokeWidth={1.4} />
+              <Users className="w-10 h-10 shrink-0 text-[#192563]" strokeWidth={1.4} />
             </div>
             <button
               type="button"
               disabled={isLoadingGoogle}
               onClick={handleGoogleLogin}
-              className="mt-4 w-full min-h-[50px] px-5 rounded-xl bg-white border border-[#D6D1C6] hover:bg-[#FAF8F3] disabled:opacity-60 flex items-center justify-center gap-3 text-sm font-bold text-[#1F2937] transition-colors cursor-pointer"
+              className="mt-4 w-full min-h-[50px] px-5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] disabled:opacity-60 flex items-center justify-center gap-3 text-sm font-bold text-[#1F2937] transition-colors cursor-pointer"
             >
               <svg viewBox="0 0 48 48" className="w-5 h-5 shrink-0" aria-hidden>
                 <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z" />
@@ -124,7 +124,7 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
                 <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
                 <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
               </svg>
-              <span className="w-px h-6 bg-[#D6D1C6]" aria-hidden />
+              <span className="w-px h-6 bg-[#CBD5E1]" aria-hidden />
               <span>{isLoadingGoogle ? 'Conectando con Google...' : 'Ingresar con Google'}</span>
             </button>
             <p className="mt-2.5 text-[11px] text-slate-500">
@@ -133,10 +133,10 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
           </section>
 
           {/* Nivel 3 */}
-          <section className="bg-white rounded-2xl border border-[#E6E1D6] p-5 sm:p-6">
+          <section className="bg-white rounded-2xl border border-[#E2E8F0] p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex px-3 py-1 rounded-full bg-[#DCE8CF] text-[#1F3A24] text-xs font-bold">
+                <span className="inline-flex px-3 py-1 rounded-full bg-[#E0E6F8] text-[#192563] text-xs font-bold">
                   Nivel 3
                 </span>
                 <h2 className="mt-2 text-xl sm:text-2xl font-extrabold leading-tight tracking-tight">
@@ -146,7 +146,7 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
                   Escanea tu carnet y escribe tu cédula. El carnet es personal e intransferible.
                 </p>
               </div>
-              <HardHat className="w-10 h-10 shrink-0 text-[#1F3A24]" strokeWidth={1.4} />
+              <HardHat className="w-10 h-10 shrink-0 text-[#192563]" strokeWidth={1.4} />
             </div>
             <div className="mt-4">
               <CarnetLoginForm isOnline={isOnline} onSuccess={onAuthSuccess} onError={setErrorMsg} />
@@ -156,10 +156,10 @@ export const AccessPortal: React.FC<AccessPortalProps> = ({
           <button
             type="button"
             onClick={onOpenOfflineReportModal}
-            className="self-center inline-flex items-center gap-2.5 px-3 py-2 text-sm text-[#2E6A35] cursor-pointer"
+            className="self-center inline-flex items-center gap-2.5 px-3 py-2 text-sm text-[#213182] cursor-pointer"
           >
             <WifiOff className="w-5 h-5" />
-            <span className="w-px h-5 bg-[#2E6A35]/40" aria-hidden />
+            <span className="w-px h-5 bg-[#213182]/40" aria-hidden />
             <span className="font-semibold underline underline-offset-2">
               Reportar sin señal (cola offline)
               {offlineQueue.length > 0 ? ` · ${offlineQueue.length} pendiente(s)` : ''}

@@ -104,17 +104,17 @@ const UserMenu: React.FC<{
         onClick={() => setOpen((v) => !v)}
         className={
           variant === 'card'
-            ? 'w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#E9E4D8] transition-colors cursor-pointer text-left'
-            : 'flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-[#E9E4D8] transition-colors cursor-pointer'
+            ? 'w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#E6EAF5] transition-colors cursor-pointer text-left'
+            : 'flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-[#E6EAF5] transition-colors cursor-pointer'
         }
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <span className="w-8 h-8 rounded-full bg-[#DCE8CF] text-[#1F3A24] text-[11px] font-extrabold flex items-center justify-center shrink-0">
+        <span className="w-8 h-8 rounded-full bg-[#E0E6F8] text-[#192563] text-[11px] font-extrabold flex items-center justify-center shrink-0">
           {initials(currentUser.name) || <UserCircle2 className="w-4 h-4" />}
         </span>
         <span className={`min-w-0 ${variant === 'pill' ? 'hidden sm:block' : 'flex-1'}`}>
-          <span className="block text-xs font-bold text-[#1F3A24] truncate max-w-[150px]">
+          <span className="block text-xs font-bold text-[#192563] truncate max-w-[150px]">
             {currentUser.name}
           </span>
           {variant === 'card' && (
@@ -131,10 +131,10 @@ const UserMenu: React.FC<{
           role="menu"
           className={`absolute z-40 ${
             placement === 'up' ? 'bottom-full mb-2 left-0' : 'top-full mt-2 right-0'
-          } w-56 bg-white rounded-2xl border border-[#E6E1D6] shadow-xl p-1.5`}
+          } w-56 bg-white rounded-2xl border border-[#E2E8F0] shadow-xl p-1.5`}
         >
-          <div className="px-3 py-2 border-b border-[#EFEBE2] mb-1">
-            <p className="text-xs font-extrabold text-[#1F3A24] truncate">{currentUser.name}</p>
+          <div className="px-3 py-2 border-b border-[#EEF1F6] mb-1">
+            <p className="text-xs font-extrabold text-[#192563] truncate">{currentUser.name}</p>
             <p className="text-[10px] text-slate-500 truncate">
               {currentUser.roleLabel}
               {currentUser.email ? ` · ${currentUser.email}` : ''}
@@ -148,9 +148,9 @@ const UserMenu: React.FC<{
                 setOpen(false);
                 onOpenTeam();
               }}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#F4F1EA] cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#F5F7FB] cursor-pointer"
             >
-              <UserCog className="w-4 h-4 text-[#2E6A35]" />
+              <UserCog className="w-4 h-4 text-[#213182]" />
               Equipo y roles
             </button>
           )}
@@ -161,9 +161,9 @@ const UserMenu: React.FC<{
               setOpen(false);
               onOpenAccounts();
             }}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#F4F1EA] cursor-pointer"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#F5F7FB] cursor-pointer"
           >
-            <Users className="w-4 h-4 text-[#2E6A35]" />
+            <Users className="w-4 h-4 text-[#213182]" />
             {currentUser.role === 'admin' ? 'Mi perfil y ajustes' : 'Mi cuenta'}
           </button>
           <button
@@ -213,7 +213,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       onClick={offlineQueueCount > 0 && isOnline ? onOpenSync : undefined}
       className={`flex items-center gap-2 text-[11px] font-semibold ${
         offlineQueueCount > 0 && isOnline ? 'cursor-pointer hover:underline' : 'cursor-default'
-      } ${isOnline ? 'text-[#2E6A35]' : 'text-[#B4471A]'}`}
+      } ${isOnline ? 'text-[#213182]' : 'text-[#B4471A]'}`}
     >
       {isOnline ? <CloudUpload className="w-4 h-4" /> : <WifiOff className="w-4 h-4" />}
       {isOnline
@@ -232,12 +232,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F1EA] text-[#1F3A24] font-['Plus_Jakarta_Sans',sans-serif] md:flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F7FB] text-[#192563] font-['Plus_Jakarta_Sans',sans-serif] md:flex overflow-x-hidden">
       {/* Menú lateral (computador) */}
-      <aside className="no-print hidden md:flex md:flex-col w-60 lg:w-64 shrink-0 border-r border-[#E6E1D6] bg-[#F4F1EA] sticky top-0 h-screen">
+      <aside className="no-print hidden md:flex md:flex-col w-60 lg:w-64 shrink-0 border-r border-[#E2E8F0] bg-[#F5F7FB] sticky top-0 h-screen">
         <div className="px-5 pt-6 pb-4">
           <BrandMark />
-          <div className="mt-4 pt-3 border-t border-[#E6E1D6] text-[13px] font-bold text-[#1F3A24]">
+          <div className="mt-4 pt-3 border-t border-[#E2E8F0] text-[13px] font-bold text-[#192563]">
             Asistente Finca
           </div>
         </div>
@@ -253,8 +253,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                 onClick={() => onSelectTab(item.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#DCE8CF] text-[#1F3A24]'
-                    : 'text-slate-700 hover:bg-[#E9E4D8]'
+                    ? 'bg-[#E0E6F8] text-[#192563]'
+                    : 'text-slate-700 hover:bg-[#E6EAF5]'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
@@ -270,7 +270,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           })}
         </nav>
         <div className="px-4 pb-2">{offlineNotice}</div>
-        <div className="px-3 pb-4 pt-2 border-t border-[#E6E1D6]">
+        <div className="px-3 pb-4 pt-2 border-t border-[#E2E8F0]">
           <UserMenu
             currentUser={currentUser}
             onOpenAccounts={onOpenAccounts}
@@ -283,7 +283,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         {/* Barra superior */}
-        <header className="no-print sticky top-0 z-30 bg-[#F4F1EA]/95 backdrop-blur-sm border-b border-[#E6E1D6] md:border-b-0">
+        <header className="no-print sticky top-0 z-30 bg-[#F5F7FB]/95 backdrop-blur-sm border-b border-[#E2E8F0] md:border-b-0">
           <div className="h-14 md:h-16 px-3 sm:px-5 lg:px-8 flex items-center justify-between gap-3">
             <div className="md:hidden min-w-0">
               <BrandMark compact />
@@ -292,7 +292,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <div className="flex items-center gap-1.5 sm:gap-3">
               <div className="md:hidden">{offlineNotice}</div>
               {bell}
-              <span className="hidden sm:block w-px h-6 bg-[#E6E1D6]" aria-hidden />
+              <span className="hidden sm:block w-px h-6 bg-[#E2E8F0]" aria-hidden />
               <UserMenu
                 currentUser={currentUser}
                 onOpenAccounts={onOpenAccounts}
@@ -312,7 +312,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Barra inferior (celular) */}
       <nav
-        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E6E1D6] pb-[env(safe-area-inset-bottom)]"
+        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E2E8F0] pb-[env(safe-area-inset-bottom)]"
         aria-label="Secciones"
       >
         <div className="h-16 grid grid-flow-col auto-cols-fr items-stretch">
@@ -326,7 +326,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     id="tab-campo-mobile"
                     onClick={() => onSelectTab('campo')}
                     className={`-mt-6 w-14 h-14 rounded-2xl shadow-lg flex flex-col items-center justify-center text-white cursor-pointer transition-transform active:scale-95 ${
-                      active ? 'bg-[#23542A]' : 'bg-[#2E6A35]'
+                      active ? 'bg-[#192563]' : 'bg-[#213182]'
                     }`}
                     aria-label="Reporte en campo"
                   >
@@ -343,7 +343,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
-                  active ? 'text-[#2E6A35]' : 'text-slate-500'
+                  active ? 'text-[#213182]' : 'text-slate-500'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
